@@ -31,7 +31,7 @@
     </view>
     <view wx:else class="panel tool-section">
       <view class="tool-heading"><text class="tool-title">全部商品</text><text class="tag">{{count}} 件</text></view>
-      <text class="tool-note">选择商品后，提醒将在下次上架时发送。订阅记录按微信用户标识保存，可在我的订阅取消。</text>
+      <text class="tool-note">到达推送时间后，系统会为本轮货单中已授权的商品分别发送提醒。订阅记录按微信用户标识保存，可在我的订阅取消。</text>
       <input value="{{query}}" placeholder="搜索商品名称" aria-label="搜索商品名称" bindinput="search" />
       <view class="reminder-grid">
         <button wx:for="{{items}}" wx:key="id" class="button reminder-product {{item.selected ? 'button-selected' : ''}}"

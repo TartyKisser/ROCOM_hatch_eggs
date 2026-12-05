@@ -3,7 +3,7 @@ const api = require('./api')
 
 const accepted = new Set(['accept', 'acceptWithAudio', 'acceptWithAlert'])
 const stateLabels = {
-  pending: '等待下次上架',
+  pending: '等待提醒',
   sending: '正在发送',
   reauthorize: '授权失效，请取消后重新订阅',
   uncertain: '发送结果待确认，可取消后重新订阅',
@@ -159,7 +159,7 @@ Page({
       this.selection.delete(grant.productId)
       this.setSubscriptions(subscriptions)
       this.updateDrafts()
-      const notice = state === 'sent' ? `${grant.name}的上架提醒已发送` : `已订阅${grant.name}的下次上架提醒`
+      const notice = state === 'sent' ? `${grant.name}的上架提醒已发送` : `已订阅${grant.name}的上架提醒`
       this.setData({ grant: null, notice, tab: this.drafts.length ? 'choose' : 'mine' })
     } catch (error) {
       if (error.statusCode === 409) {

@@ -11,7 +11,7 @@ use Throwable;
 
 require_once __DIR__ . '/merchant_reminders.php';
 
-const REMINDER_DELAY_SECONDS = 45 * 60;
+const REMINDER_DELAY_SECONDS = 54 * 60;
 
 function merchantRound(DateTimeImmutable $now): ?array
 {
@@ -89,16 +89,16 @@ function notification(array $config, array $row, array $round, array $product): 
 
 function dueReminders(PDO $db, array $config, array $round, array $stock, int $now): array
 {
-    $start = $round['start']->getTimestamp();
+    $sendAt = $round['start']->getTimestamp() + REMINDER_DELAY_SECONDS;
     $ids = array_keys($stock);
-    if ($now < $start + REMINDER_DELAY_SECONDS || !$ids) {
+    if ($now < $sendAt || !$ids) {
         return [];
     }
     $placeholders = implode(',', array_fill(0, count($ids), '?'));
     return query($db, "SELECT id, openid, product_id, template_id FROM subscriptions
         WHERE state = 'pending' AND template_id = ? AND activated_at <= ? AND retry_at <= ?
         AND product_id IN ($placeholders) ORDER BY activated_at, id LIMIT 60",
-        [$config['templateId'], $start, $now, ...$ids])->fetchAll();
+        [$config['templateId'], $sendAt, $now, ...$ids])->fetchAll();
 }
 
 function deliveryState(PDO $db, string $id, string $state, int $retryAt, int $now): void
