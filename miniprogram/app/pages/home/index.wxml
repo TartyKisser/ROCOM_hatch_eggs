@@ -49,8 +49,12 @@
           <text class="garden-uid">ID {{garden.uid}}</text>
         </view>
       </view>
-      <button wx:if="{{garden.editing}}" class="button garden-control" hover-class="pressed" bindtap="cancelGardenBinding">取消</button>
-      <button wx:else class="button garden-control" hover-class="pressed" bindtap="editGardenBinding">{{garden.uid ? '更换 ID' : '绑定 ID'}}</button>
+      <view class="garden-summary-actions">
+        <button wx:if="{{garden.uid && !garden.editing}}" class="button garden-control" hover-class="pressed"
+          bindtap="retryGarden" disabled="{{garden.loading}}">刷新</button>
+        <button wx:if="{{garden.editing}}" class="button garden-control" hover-class="pressed" bindtap="cancelGardenBinding">取消</button>
+        <button wx:else class="button garden-control" hover-class="pressed" bindtap="editGardenBinding">{{garden.uid ? '更换 ID' : '绑定 ID'}}</button>
+      </view>
     </view>
     <view wx:if="{{garden.editing}}" class="garden-bind-row">
       <input type="number" maxlength="10" placeholder="输入 5-10 位游戏 ID" aria-label="游戏 ID" value="{{garden.draft}}"

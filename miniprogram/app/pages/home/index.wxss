@@ -26,14 +26,14 @@ button.merchant-refresh { min-height: 33px; padding: 0 17rpx; background: #fff3d
 .price { display: flex; flex: none; align-items: center; gap: 4rpx; padding: 4rpx 8rpx; border-radius: 8rpx; background: #f5e7cc; color: #785318; font-size: max(11px, 22rpx); }
 .price image { width: 26rpx; height: 26rpx; }
 .garden-summary { margin-bottom: 18rpx; padding: 10rpx 14rpx; border-radius: 18rpx; }
-.garden-summary-heading, .garden-summary-title, .garden-bind-row, .garden-feedback { display: flex; align-items: center; gap: 10rpx; }
+.garden-summary-heading, .garden-summary-title, .garden-summary-actions, .garden-bind-row, .garden-feedback { display: flex; align-items: center; gap: 10rpx; }
 .garden-summary-heading, .garden-feedback { justify-content: space-between; }
 .garden-summary-title { min-width: 0; }
 .garden-summary-title image { width: 44rpx; height: 44rpx; flex: none; }
 .garden-summary-title .tool-subtitle { flex: none; color: #243d52; font-weight: 700; white-space: nowrap; }
 .garden-account { display: flex; align-items: center; gap: 8rpx; min-width: 0; color: #695e52; font-size: max(11px, 21rpx); white-space: nowrap; }
 .garden-nickname { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.garden-uid, .garden-summary-heading > button { flex: none; }
+.garden-uid, .garden-summary-actions { flex: none; }
 button.garden-control { min-height: 32px; padding: 0 15rpx; border-radius: 10rpx; }
 .garden-bind-row, .garden-summary-stats, .garden-feedback { margin-top: 8rpx; }
 .garden-bind-row input { flex: 1; min-height: 32px; background: #f6efe2; }
