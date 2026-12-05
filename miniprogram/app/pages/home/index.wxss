@@ -42,7 +42,6 @@ button.garden-control { min-height: 32px; padding: 0 15rpx; border-radius: 10rpx
 .garden-summary-stat + .garden-summary-stat { border-left: 1px solid #dbe4d6; }
 .garden-summary-value { color: #243d52; font-size: max(17px, 34rpx); line-height: 1; }
 .garden-summary-label { color: #4d5e51; font-size: max(11px, 21rpx); line-height: 1.25; }
-.group-tabs button { min-height: 34px; padding: 0 10rpx; }
 .tool-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10rpx; }
 .tool-tile { display: flex; align-items: flex-start; gap: 10rpx; min-width: 0; padding: 12rpx 10rpx; border: 1px solid #e5d9c6; border-radius: 13rpx; background: linear-gradient(150deg, #fffdf7, #f5ebdb); }
 .tool-tile-dex { background: linear-gradient(150deg, #fffdf7, #eef1e5); border-color: #dce4d2; }

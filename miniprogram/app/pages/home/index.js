@@ -25,8 +25,7 @@ Page({
   data: {
     wallpaper: uiImages.wallpaper, logo: uiImages.logo, coin: siteImage('web_images/coin.png'),
     merchantCover: siteImage('homepage/assets/roco-map-bg.webp'),
-    groups: [{ key: '', label: '全部' }, { key: 'dex', label: '图鉴' }, { key: 'home', label: '家园与繁育' }, { key: 'explore', label: '探索' }],
-    group: '', tools,
+    tools,
     shop: [], hours: '', merchantNote: '正在获取当前商品…', loading: false,
     garden: { uid: '', nickname: '', draft: '', editing: false, loading: false, error: '', stats: emptyGardenStats },
   },
@@ -134,10 +133,6 @@ Page({
 
   openReminders({ currentTarget: { dataset: { tab } } }) {
     wx.navigateTo({ url: `/tools/merchant-reminders/index?tab=${tab}` })
-  },
-
-  selectGroup({ currentTarget: { dataset: { group } } }) {
-    this.setData({ group, tools: group ? tools.filter(tool => tool.group === group) : tools })
   },
 
   openTool({ currentTarget: { dataset: { url } } }) {

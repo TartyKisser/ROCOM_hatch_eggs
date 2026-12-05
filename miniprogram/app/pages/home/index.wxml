@@ -75,9 +75,6 @@
 
   <view class="panel tool-section">
     <text class="tool-title">工具导航</text>
-    <view class="tool-actions group-tabs">
-      <button wx:for="{{groups}}" wx:key="key" class="button {{group === item.key ? 'button-selected' : ''}}" aria-pressed="{{group === item.key}}" hover-class="pressed" data-group="{{item.key}}" bindtap="selectGroup">{{item.label}}</button>
-    </view>
     <view class="tool-grid">
       <view wx:for="{{tools}}" wx:key="id" class="tool-tile tool-tile-{{item.group}}" aria-role="button" hover-class="pressed" data-url="{{item.url}}" bindtap="openTool">
         <image src="{{item.image}}" mode="aspectFit" />
