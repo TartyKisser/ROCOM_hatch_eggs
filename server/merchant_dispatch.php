@@ -11,6 +11,8 @@ use Throwable;
 
 require_once __DIR__ . '/merchant_reminders.php';
 
+const REMINDER_DELAY_SECONDS = 45 * 60;
+
 function merchantRound(DateTimeImmutable $now): ?array
 {
     $local = $now->setTimezone(new DateTimeZone('Asia/Shanghai'));
@@ -23,10 +25,13 @@ function merchantRound(DateTimeImmutable $now): ?array
     return ['period' => intdiv($startHour - 8, 4) + 1, 'start' => $start, 'end' => $start->modify('+4 hours')];
 }
 
-function roundStock(PDO $db, array $round, callable $loadFeed): array
+function roundStock(PDO $db, array $round, callable $loadFeed, int $now): array
 {
     $start = $round['start']->getTimestamp();
-    $cached = query($db, 'SELECT stock FROM rounds WHERE starts_at = ?', [$start])->fetchColumn();
+    $sendAt = $start + REMINDER_DELAY_SECONDS;
+    $minimumCapturedAt = $now >= $sendAt ? $sendAt : $start;
+    $cached = query($db, 'SELECT rounds.stock FROM rounds JOIN round_stock_captures USING (starts_at)
+        WHERE starts_at = ? AND captured_at >= ?', [$start, $minimumCapturedAt])->fetchColumn();
     if ($cached !== false) {
         return json_decode($cached, true, 512, JSON_THROW_ON_ERROR);
     }
@@ -41,8 +46,12 @@ function roundStock(PDO $db, array $round, callable $loadFeed): array
         foreach ($feed['products'] as $id => $name) {
             $upsert->execute([$id, $name]);
         }
-        query($db, 'INSERT INTO rounds VALUES (?, ?)', [$start, json_encode($feed['stock'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)]);
-        query($db, 'DELETE FROM rounds WHERE starts_at < ?', [$start - 7 * 86400]);
+        query($db, 'REPLACE INTO rounds (starts_at, stock) VALUES (?, ?)',
+            [$start, json_encode($feed['stock'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)]);
+        query($db, 'REPLACE INTO round_stock_captures (starts_at, captured_at) VALUES (?, ?)', [$start, $now]);
+        $oldest = $start - 7 * 86400;
+        query($db, 'DELETE FROM rounds WHERE starts_at < ?', [$oldest]);
+        query($db, 'DELETE FROM round_stock_captures WHERE starts_at < ?', [$oldest]);
         $db->commit();
     } catch (Throwable $error) {
         $db->rollBack();
@@ -82,7 +91,7 @@ function dueReminders(PDO $db, array $config, array $round, array $stock, int $n
 {
     $start = $round['start']->getTimestamp();
     $ids = array_keys($stock);
-    if ($now < $start + 30 * 60 || !$ids) {
+    if ($now < $start + REMINDER_DELAY_SECONDS || !$ids) {
         return [];
     }
     $placeholders = implode(',', array_fill(0, count($ids), '?'));
@@ -171,8 +180,8 @@ function runMerchantReminders(): void
         query($db, 'DELETE FROM sessions WHERE expires_at <= ?', [$now]);
         query($db, "DELETE FROM subscriptions WHERE (state = 'draft' AND updated_at < ?) OR (state IN ('sent','cancelled') AND updated_at < ?)",
             [$now - 86400, $now - 7 * 86400]);
-        $stock = roundStock($db, $round, static fn(): string => merchantHtml(true));
-        $due = dueReminders($db, $config, $round, $stock, time());
+        $stock = roundStock($db, $round, static fn(): string => merchantHtml(true), $now);
+        $due = dueReminders($db, $config, $round, $stock, $now);
         if (!$due) {
             return;
         }

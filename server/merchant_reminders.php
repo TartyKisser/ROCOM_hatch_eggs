@@ -65,7 +65,8 @@ function reminderDatabase(array $config): PDO
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
     ]);
     $db->exec('PRAGMA busy_timeout = 4000');
-    if ((int)$db->query('PRAGMA user_version')->fetchColumn() === 0) {
+    $version = (int)$db->query('PRAGMA user_version')->fetchColumn();
+    if ($version === 0) {
         $db->exec('PRAGMA journal_mode = WAL');
         $db->exec(<<<'SQL'
         BEGIN IMMEDIATE;
@@ -103,6 +104,17 @@ function reminderDatabase(array $config): PDO
             expires_at INTEGER NOT NULL
         );
         PRAGMA user_version = 1;
+        COMMIT;
+        SQL);
+    }
+    if ($version < 2) {
+        $db->exec(<<<'SQL'
+        BEGIN IMMEDIATE;
+        CREATE TABLE IF NOT EXISTS round_stock_captures (
+            starts_at INTEGER PRIMARY KEY,
+            captured_at INTEGER NOT NULL
+        );
+        PRAGMA user_version = 2;
         COMMIT;
         SQL);
     }
