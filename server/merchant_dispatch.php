@@ -80,15 +80,16 @@ function notification(array $config, array $row, array $round, array $product): 
 
 function dueReminders(PDO $db, array $config, array $round, array $stock, int $now): array
 {
+    $start = $round['start']->getTimestamp();
     $ids = array_keys($stock);
-    if (!$ids) {
+    if ($now < $start + 5 * 60 || !$ids) {
         return [];
     }
     $placeholders = implode(',', array_fill(0, count($ids), '?'));
     return query($db, "SELECT id, openid, product_id, template_id FROM subscriptions
         WHERE state = 'pending' AND template_id = ? AND activated_at <= ? AND retry_at <= ?
         AND product_id IN ($placeholders) ORDER BY activated_at, id LIMIT 60",
-        [$config['templateId'], $round['start']->getTimestamp(), $now, ...$ids])->fetchAll();
+        [$config['templateId'], $start, $now, ...$ids])->fetchAll();
 }
 
 function deliveryState(PDO $db, string $id, string $state, int $retryAt, int $now): void
