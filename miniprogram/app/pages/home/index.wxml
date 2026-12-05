@@ -39,6 +39,32 @@
     </view>
   </view>
 
+  <view class="panel garden-summary">
+    <view class="garden-summary-heading">
+      <view class="garden-summary-title">
+        <image src="/pages/home/icons/garden.svg" mode="aspectFit" aria-hidden="{{true}}" />
+        <text class="tool-subtitle">我的家园</text>
+      </view>
+      <button wx:if="{{garden.editing}}" class="button garden-control" hover-class="pressed" bindtap="cancelGardenBinding">取消</button>
+      <button wx:else class="button garden-control" hover-class="pressed" bindtap="editGardenBinding">{{garden.uid ? '更换 ID' : '绑定 ID'}}</button>
+    </view>
+    <view wx:if="{{garden.editing}}" class="garden-bind-row">
+      <input type="number" maxlength="10" placeholder="输入 5-10 位游戏 ID" aria-label="游戏 ID" value="{{garden.draft}}"
+        bindinput="inputGardenUid" bindconfirm="bindGarden" confirm-type="done" disabled="{{garden.loading}}" />
+      <button class="button button-dark garden-control" hover-class="pressed" bindtap="bindGarden" disabled="{{garden.loading}}">{{garden.loading ? '查询中' : '保存'}}</button>
+      <button wx:if="{{garden.uid}}" class="button garden-control" hover-class="pressed" bindtap="unbindGarden">解绑</button>
+    </view>
+    <view wx:elif="{{garden.uid}}" class="garden-summary-stats">
+      <view wx:for="{{garden.stats}}" wx:key="label" class="garden-summary-stat">
+        <text class="garden-summary-value">{{item.value}}</text><text class="garden-summary-label">{{item.label}}</text>
+      </view>
+    </view>
+    <view wx:if="{{garden.error}}" class="garden-feedback">
+      <text class="tool-note tool-error">{{garden.error}}</text>
+      <button wx:if="{{garden.uid && !garden.editing}}" class="button garden-control" hover-class="pressed" bindtap="retryGarden">重试</button>
+    </view>
+  </view>
+
   <view class="panel tool-section">
     <text class="tool-title">工具导航</text>
     <view class="tool-actions group-tabs">

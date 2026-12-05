@@ -25,10 +25,23 @@ button.merchant-refresh { min-height: 33px; padding: 0 17rpx; background: #fff3d
 .shop-row .tool-row-name, .shop-row .tool-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .price { display: flex; flex: none; align-items: center; gap: 4rpx; padding: 4rpx 8rpx; border-radius: 8rpx; background: #f5e7cc; color: #785318; font-size: max(11px, 22rpx); }
 .price image { width: 26rpx; height: 26rpx; }
+.garden-summary { margin-bottom: 18rpx; padding: 10rpx 14rpx; border-radius: 18rpx; }
+.garden-summary-heading, .garden-summary-title, .garden-bind-row, .garden-feedback { display: flex; align-items: center; gap: 10rpx; }
+.garden-summary-heading, .garden-feedback { justify-content: space-between; }
+.garden-summary-title image { width: 44rpx; height: 44rpx; flex: none; }
+.garden-summary-title .tool-subtitle { color: #243d52; font-weight: 700; }
+button.garden-control { min-height: 32px; padding: 0 15rpx; border-radius: 10rpx; }
+.garden-bind-row, .garden-summary-stats, .garden-feedback { margin-top: 8rpx; }
+.garden-bind-row input { flex: 1; min-height: 32px; background: #f6efe2; }
+.garden-summary-stats { display: flex; padding: 9rpx 0; border-radius: 11rpx; background: #eef2e9; }
+.garden-summary-stat { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 3rpx; text-align: center; }
+.garden-summary-stat + .garden-summary-stat { border-left: 1px solid #dbe4d6; }
+.garden-summary-value { color: #243d52; font-size: max(17px, 34rpx); line-height: 1; }
+.garden-summary-label { color: #4d5e51; font-size: max(11px, 21rpx); line-height: 1.25; }
 .group-tabs button { min-height: 34px; padding: 0 10rpx; }
 .tool-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10rpx; }
-.tool-tile { display: flex; align-items: flex-start; gap: 9rpx; min-width: 0; padding: 12rpx 10rpx; border: 1px solid #e5d9c6; border-radius: 13rpx; background: linear-gradient(150deg, #fffdf7, #f5ebdb); }
+.tool-tile { display: flex; align-items: flex-start; gap: 10rpx; min-width: 0; padding: 12rpx 10rpx; border: 1px solid #e5d9c6; border-radius: 13rpx; background: linear-gradient(150deg, #fffdf7, #f5ebdb); }
 .tool-tile-dex { background: linear-gradient(150deg, #fffdf7, #eef1e5); border-color: #dce4d2; }
 .tool-tile-explore { background: linear-gradient(150deg, #fffdf7, #e9eff1); border-color: #d9e2e7; }
-.tool-tile > image { width: 41rpx; height: 41rpx; flex: none; }
+.tool-tile > image { width: 52rpx; height: 52rpx; flex: none; }
 .tool-tile .tool-note { font-size: max(11px, 21rpx); line-height: 1.35; }

@@ -1,11 +1,10 @@
-const { requestSite, bundledRecords, handbookRecords, smallPortrait, normalize, openRecord } = require('../../lib/tool-data')
+const { bundledRecords, handbookRecords, smallPortrait, normalize, openRecord } = require('../../lib/tool-data')
+const { rows, uidValue, validUid, homeRequest, queryHome, harvestStats } = require('../../lib/garden')
 const { siteImage, uiImages } = require('../../lib/site')
 
 const uidKey = 'rocom_home_last_uid'
 const upstream = 'https://roco-eggs.tsuki-world.com'
-const rows = value => Array.isArray(value) ? value : []
 const baseName = value => String(value || '').replace(/（[^）]*）|\([^)]*\)/g, '').trim()
-const uidValue = value => String(value || '').replace(/\D/g, '').slice(0, 10)
 
 function upstreamImage(path) {
   if (!path || typeof path !== 'string') return ''
@@ -70,10 +69,6 @@ function plantCards(plants, now) {
   })
 }
 
-function homeRequest(action, data) {
-  return requestSite(`home_proxy.php?action=${action}`, { method: 'POST', data, header: { 'Content-Type': 'application/json' } })
-}
-
 Page({
   data: { uid: '', loading: false, error: '', home: null, residents: [], guards: [], plants: [] },
 
@@ -105,7 +100,7 @@ Page({
 
   async fetchHome(refresh) {
     const uid = this.data.uid
-    if (!/^\d{5,10}$/.test(uid)) {
+    if (!validUid(uid)) {
       this.setData({ error: '请输入正确的玩家 UID。' })
       return
     }
@@ -113,11 +108,10 @@ Page({
     this.setData({ loading: true, error: '' })
     try {
       const [payload, online] = await Promise.all([
-        homeRequest('query', { uid: Number(uid), refresh }),
+        queryHome(uid, refresh),
         homeRequest('online-status', { uid: Number(uid) }).catch(() => null),
       ])
       if (sequence !== this.sequence) return
-      if (!payload || typeof payload !== 'object' || payload.detail) throw new Error(payload?.detail || '家园数据格式有误')
       this.snapshot = { ...payload, uid: payload.uid || uid, status: online?.status }
       this.renderHome()
       try { wx.setStorageSync(uidKey, uid) } catch (_) { /* The result is still displayed. */ }
@@ -132,15 +126,12 @@ Page({
 
   renderHome() {
     const data = this.snapshot
-    const pets = [...rows(data.residents), ...rows(data.guards)]
     const now = Date.now()
     const stats = [
       { label: '家园等级', value: data.home?.level ?? '-' },
       { label: '舒适度', value: data.home?.comfort == null ? '-' : Number(data.home.comfort).toLocaleString('zh-CN') },
       { label: '居住精灵', value: rows(data.residents).length },
-      { label: '可收取蛋', value: pets.filter(pet => pet.hasEgg).length },
-      { label: '可收集灵感', value: pets.filter(pet => pet.feedStatus === '可收集').length },
-      { label: '可收获植物', value: rows(data.plants).filter(plant => plant.ripeAt && Number(plant.ripeAt) * 1000 <= now).length },
+      ...harvestStats(data, now),
     ]
     this.setData({ home: { uid: data.uid, title: data.home?.name || '-', cached: Boolean(data.cached), stats,
       online: data.status === 'online' ? '在线' : data.status === 'offline' ? '离线' : '未知' },

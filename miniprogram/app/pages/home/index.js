@@ -1,6 +1,10 @@
 const { uiImages, siteImage } = require('../../lib/site')
 const { requestSite } = require('../../lib/tool-data')
+const { uidValue, validUid, queryHome, harvestStats } = require('../../lib/garden')
 const { parseMerchant } = require('./merchant')
+
+const gardenUidKey = 'rocom_home_bound_uid'
+const emptyGardenStats = harvestStats({}).map(stat => ({ ...stat, value: '—' }))
 
 const tools = [
   { id: 'dex', group: 'dex', title: '精灵图鉴', note: '属性、种族值、蛋组与进化', route: '/pages/index/index' },
@@ -14,7 +18,7 @@ const tools = [
 ].map(tool => ({
   ...tool,
   url: tool.route || `/tools/${tool.id}/index`,
-  image: siteImage(`homepage/assets/tool-mark-${tool.group}.png`),
+  image: `/pages/home/icons/${tool.id}.svg`,
 }))
 
 Page({
@@ -24,11 +28,21 @@ Page({
     groups: [{ key: '', label: '全部' }, { key: 'dex', label: '图鉴' }, { key: 'home', label: '家园与繁育' }, { key: 'explore', label: '探索' }],
     group: '', tools,
     shop: [], hours: '', merchantNote: '正在获取当前商品…', loading: false,
+    garden: { uid: '', draft: '', editing: false, loading: false, error: '', stats: emptyGardenStats },
   },
 
-  onLoad() { this.refreshMerchant() },
+  onLoad() {
+    this.gardenRequest = 0
+    let uid = ''
+    try { uid = uidValue(wx.getStorageSync(gardenUidKey)) } catch (_) { /* Storage is optional. */ }
+    if (validUid(uid)) this.setData({ 'garden.uid': uid })
+    this.refreshMerchant()
+  },
+  onShow() { this.refreshGarden() },
   onUnload() { this.unloaded = true },
-  onPullDownRefresh() { this.refreshMerchant().finally(() => wx.stopPullDownRefresh()) },
+  onPullDownRefresh() {
+    return Promise.all([this.refreshMerchant(), this.refreshGarden(true)]).finally(() => wx.stopPullDownRefresh())
+  },
 
   async refreshMerchant() {
     if (this.data.loading) return
@@ -41,6 +55,69 @@ Page({
       if (!this.unloaded) this.setData({ merchantNote: '暂时无法获取商品，可点击刷新。' })
     } finally {
       if (!this.unloaded) this.setData({ loading: false })
+    }
+  },
+
+  refreshGarden(refresh = false) {
+    const { uid, editing } = this.data.garden
+    if (uid && !editing) return this.loadGarden(uid, { refresh })
+  },
+
+  retryGarden() { return this.refreshGarden(true) },
+
+  editGardenBinding() {
+    this.gardenRequest += 1
+    this.setData({ 'garden.draft': this.data.garden.uid, 'garden.editing': true, 'garden.loading': false, 'garden.error': '' })
+  },
+
+  cancelGardenBinding() {
+    this.gardenRequest += 1
+    this.setData({ 'garden.editing': false, 'garden.loading': false, 'garden.error': '' })
+    this.refreshGarden()
+  },
+
+  inputGardenUid({ detail: { value } }) {
+    this.setData({ 'garden.draft': uidValue(value), 'garden.error': '' })
+  },
+
+  bindGarden() {
+    const uid = this.data.garden.draft
+    if (!validUid(uid)) {
+      this.setData({ 'garden.error': '请输入 5-10 位有效的游戏 ID。' })
+      return
+    }
+    return this.loadGarden(uid, { binding: true })
+  },
+
+  unbindGarden() {
+    try { wx.removeStorageSync(gardenUidKey) } catch (_) {
+      this.setData({ 'garden.error': '解除绑定失败，请重试。' })
+      return
+    }
+    this.gardenRequest += 1
+    this.setData({ garden: { uid: '', draft: '', editing: false, loading: false, error: '', stats: emptyGardenStats } })
+  },
+
+  async loadGarden(uid, { binding = false, refresh = false } = {}) {
+    if (this.data.garden.loading) return
+    const request = ++this.gardenRequest
+    const current = () => !this.unloaded && request === this.gardenRequest
+    this.setData({ 'garden.loading': true, 'garden.error': '' })
+    try {
+      const snapshot = await queryHome(uid, refresh)
+      if (!current()) return
+
+      const stats = harvestStats(snapshot)
+      if (binding) {
+        try { wx.setStorageSync(gardenUidKey, uid) } catch (_) {
+          throw new Error('保存游戏 ID 失败，请重试。')
+        }
+      }
+      this.setData({ 'garden.uid': uid, 'garden.stats': stats, 'garden.editing': false })
+    } catch (error) {
+      if (current()) this.setData({ 'garden.error': error.message || '家园查询失败，请重试。' })
+    } finally {
+      if (current()) this.setData({ 'garden.loading': false })
     }
   },
 
