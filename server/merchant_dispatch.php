@@ -11,7 +11,7 @@ use Throwable;
 
 require_once __DIR__ . '/merchant_reminders.php';
 
-const REMINDER_DELAY_SECONDS = 54 * 60;
+const REMINDER_DELAY_SECONDS = 5 * 60;
 
 function merchantRound(DateTimeImmutable $now): ?array
 {
