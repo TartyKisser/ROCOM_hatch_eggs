@@ -18,6 +18,7 @@
 .merchant-hours { color: #ffe3a3; font-size: max(11px, 22rpx); }
 button.merchant-refresh { min-height: 33px; padding: 0 17rpx; background: #fff3d9; }
 .merchant-body { padding: 10rpx 16rpx; }
+.merchant-actions { margin-top: 9rpx; }
 .merchant-list { width: 100%; }
 .shop-row { height: 80rpx; }
 .shop-icon { width: 53rpx; height: 53rpx; flex-basis: 53rpx; }

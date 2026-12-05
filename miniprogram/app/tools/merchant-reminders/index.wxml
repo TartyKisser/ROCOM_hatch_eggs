@@ -1,0 +1,64 @@
+<view class="shell tool reminder-page">
+  <view class="panel tool-section">
+    <view class="tool-actions">
+      <button class="button {{tab === 'choose' ? 'button-selected' : ''}}" data-tab="choose" bindtap="changeTab" disabled="{{busy || loading || next}}">选择商品</button>
+      <button class="button {{tab === 'mine' ? 'button-selected' : ''}}" data-tab="mine" bindtap="changeTab" disabled="{{busy || loading || next}}">我的订阅</button>
+    </view>
+    <text wx:if="{{loading}}" class="tool-note">正在读取远行商人提醒…</text>
+    <view wx:if="{{error}}" class="tool-actions">
+      <text class="tool-note tool-error">{{error}}</text>
+      <button wx:if="{{!templateId}}" class="button" bindtap="refresh">重试</button>
+    </view>
+    <text wx:if="{{notice}}" class="tool-note">{{notice}}</text>
+    <view wx:if="{{grant}}" class="grant-box">
+      <text class="tool-note">已授权 {{grant.name}}，待保存订阅。</text>
+      <button class="button button-dark" bindtap="retryGrant" loading="{{busy}}" disabled="{{busy || loading}}">保存订阅</button>
+    </view>
+  </view>
+
+  <block wx:if="{{templateId && tab === 'choose'}}">
+    <view wx:if="{{next}}" class="panel tool-section">
+      <text class="tool-title">确认订阅</text>
+      <text class="tool-note">每件商品需单独授权一次，剩余 {{remaining}} 件。</text>
+      <view class="tool-row">
+        <image wx:if="{{next.product.image}}" class="tool-icon" mode="aspectFit" src="{{next.product.image}}" />
+        <text class="tool-row-name">{{next.product.name}}</text>
+      </view>
+      <view class="tool-actions">
+        <button class="button" bindtap="reselect" disabled="{{busy || grant}}">返回选择</button>
+        <button class="button button-dark" bindtap="authorizeNext" loading="{{busy}}" disabled="{{busy || loading || grant}}">授权提醒</button>
+      </view>
+    </view>
+    <view wx:else class="panel tool-section">
+      <view class="tool-heading"><text class="tool-title">全部商品</text><text class="tag">{{count}} 件</text></view>
+      <text class="tool-note">选择商品后，提醒将在下次上架时发送。订阅记录按微信用户标识保存，可在我的订阅取消。</text>
+      <input value="{{query}}" placeholder="搜索商品名称" aria-label="搜索商品名称" bindinput="search" />
+      <view class="reminder-grid">
+        <button wx:for="{{items}}" wx:key="id" class="button reminder-product {{item.selected ? 'button-selected' : ''}}"
+          aria-pressed="{{item.selected}}" disabled="{{item.subscribed || busy || grant}}" data-id="{{item.id}}" bindtap="toggle">
+          <image wx:if="{{item.image}}" src="{{item.image}}" mode="aspectFit" lazy-load="{{true}}" />
+          <view class="product-copy"><text>{{item.name}}</text><text wx:if="{{item.subscribed}}" class="tool-meta">已订阅</text></view>
+        </button>
+      </view>
+      <text wx:if="{{!items.length}}" class="tool-note tool-empty">没有匹配的商品</text>
+    </view>
+  </block>
+
+  <view wx:if="{{templateId && tab === 'mine'}}" class="panel tool-section">
+    <view class="tool-heading">
+      <text class="tool-title">当前订阅</text>
+      <button class="button" bindtap="refresh" disabled="{{loading || busy}}">刷新</button>
+    </view>
+    <view wx:for="{{subscriptions}}" wx:key="id" class="tool-row">
+      <image wx:if="{{item.image}}" class="tool-icon" src="{{item.image}}" mode="aspectFit" lazy-load="{{true}}" />
+      <view class="tool-row-copy"><text class="tool-row-name">{{item.name}}</text><text class="tool-meta">{{item.status}}</text></view>
+      <button class="button" disabled="{{busy || loading || item.state === 'sending'}}" data-id="{{item.id}}" bindtap="cancel">取消订阅</button>
+    </view>
+    <text wx:if="{{!loading && !subscriptions.length}}" class="tool-note tool-empty">暂无订阅</text>
+  </view>
+
+  <view wx:if="{{templateId && tab === 'choose' && selectedCount && !next}}" class="reminder-selection">
+    <text class="tool-note">已选 {{selectedCount}} 件</text>
+    <button class="button button-dark" bindtap="prepare" loading="{{busy}}" disabled="{{loading || busy || grant}}">订阅已选商品</button>
+  </view>
+</view>

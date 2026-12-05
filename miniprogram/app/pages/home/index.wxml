@@ -32,6 +32,10 @@
           <view class="price"><image src="{{coin}}" mode="aspectFit" /><text>{{item.price}}</text></view>
         </view>
       </scroll-view>
+      <view class="tool-actions merchant-actions">
+        <button class="button button-dark" data-tab="choose" hover-class="pressed" bindtap="openReminders">到货提醒</button>
+        <button class="button" data-tab="mine" hover-class="pressed" bindtap="openReminders">我的订阅</button>
+      </view>
     </view>
   </view>
 

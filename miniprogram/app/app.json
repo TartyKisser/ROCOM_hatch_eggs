@@ -24,7 +24,8 @@
         "hatch/index",
         "garden/index",
         "adventure/index",
-        "map/index"
+        "map/index",
+        "merchant-reminders/index"
       ]
     },
     {

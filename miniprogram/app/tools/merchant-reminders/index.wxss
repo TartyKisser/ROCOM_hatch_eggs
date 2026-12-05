@@ -1,0 +1,9 @@
+@import "../../ui/tools.wxss";
+
+.reminder-page { padding-bottom: 108rpx; }
+.reminder-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8rpx; }
+button.reminder-product { width: 100%; justify-content: flex-start; gap: 8rpx; min-height: 68rpx; border-radius: 10rpx; padding: 8rpx; white-space: normal; text-align: left; }
+.reminder-product image { width: 42rpx; height: 42rpx; flex: none; }
+.product-copy { display: flex; flex-direction: column; gap: 2rpx; min-width: 0; overflow-wrap: anywhere; }
+.grant-box { display: flex; justify-content: space-between; align-items: center; gap: 8rpx; }
+.reminder-selection { position: fixed; z-index: 1; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: space-between; gap: 10rpx; padding: 10rpx 20rpx; padding-bottom: calc(10rpx + env(safe-area-inset-bottom)); border-top: 1px solid #e4d8c4; background: #fffaf1; }

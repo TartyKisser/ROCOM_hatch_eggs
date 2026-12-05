@@ -53,6 +53,10 @@ Page({
     if (item?.description) wx.showModal({ title: item.name, content: item.description, showCancel: false })
   },
 
+  openReminders({ currentTarget: { dataset: { tab } } }) {
+    wx.navigateTo({ url: `/tools/merchant-reminders/index?tab=${tab}` })
+  },
+
   selectGroup({ currentTarget: { dataset: { group } } }) {
     this.setData({ group, tools: group ? tools.filter(tool => tool.group === group) : tools })
   },

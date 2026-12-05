@@ -9,7 +9,7 @@ function requestSite(path, options = {}) {
     timeout: options.timeout || 12000,
     success({ statusCode, data }) {
       if (statusCode >= 200 && statusCode < 300) resolve(data)
-      else reject(new Error(data?.detail || data?.message || `服务返回 HTTP ${statusCode}`))
+      else reject(Object.assign(new Error(data?.detail || data?.message || `服务返回 HTTP ${statusCode}`), { statusCode }))
     },
     fail() { reject(new Error('暂时无法连接工具站，请重试')) },
   }))
