@@ -28,7 +28,7 @@ Page({
     groups: [{ key: '', label: '全部' }, { key: 'dex', label: '图鉴' }, { key: 'home', label: '家园与繁育' }, { key: 'explore', label: '探索' }],
     group: '', tools,
     shop: [], hours: '', merchantNote: '正在获取当前商品…', loading: false,
-    garden: { uid: '', draft: '', editing: false, loading: false, error: '', stats: emptyGardenStats },
+    garden: { uid: '', nickname: '', draft: '', editing: false, loading: false, error: '', stats: emptyGardenStats },
   },
 
   onLoad() {
@@ -95,7 +95,7 @@ Page({
       return
     }
     this.gardenRequest += 1
-    this.setData({ garden: { uid: '', draft: '', editing: false, loading: false, error: '', stats: emptyGardenStats } })
+    this.setData({ garden: { uid: '', nickname: '', draft: '', editing: false, loading: false, error: '', stats: emptyGardenStats } })
   },
 
   async loadGarden(uid, { binding = false, refresh = false } = {}) {
@@ -108,12 +108,14 @@ Page({
       if (!current()) return
 
       const stats = harvestStats(snapshot)
+      const name = snapshot.home?.name
+      const nickname = typeof name === 'string' ? name.trim() : ''
       if (binding) {
         try { wx.setStorageSync(gardenUidKey, uid) } catch (_) {
           throw new Error('保存游戏 ID 失败，请重试。')
         }
       }
-      this.setData({ 'garden.uid': uid, 'garden.stats': stats, 'garden.editing': false })
+      this.setData({ 'garden.uid': uid, 'garden.nickname': nickname, 'garden.stats': stats, 'garden.editing': false })
     } catch (error) {
       if (current()) this.setData({ 'garden.error': error.message || '家园查询失败，请重试。' })
     } finally {

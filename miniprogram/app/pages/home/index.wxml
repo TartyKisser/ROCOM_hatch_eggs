@@ -44,6 +44,10 @@
       <view class="garden-summary-title">
         <image src="/pages/home/icons/garden.svg" mode="aspectFit" aria-hidden="{{true}}" />
         <text class="tool-subtitle">我的家园</text>
+        <view wx:if="{{garden.uid}}" class="garden-account">
+          <text wx:if="{{garden.nickname}}" class="garden-nickname">{{garden.nickname}}</text>
+          <text class="garden-uid">ID {{garden.uid}}</text>
+        </view>
       </view>
       <button wx:if="{{garden.editing}}" class="button garden-control" hover-class="pressed" bindtap="cancelGardenBinding">取消</button>
       <button wx:else class="button garden-control" hover-class="pressed" bindtap="editGardenBinding">{{garden.uid ? '更换 ID' : '绑定 ID'}}</button>

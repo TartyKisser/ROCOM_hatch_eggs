@@ -69,7 +69,6 @@ button.shiny-toggle { min-height: max(32px, 56rpx); gap: 5rpx; padding: 0 10rpx;
 .measure text:first-child { color: #75654f; font-size: max(11px, 21rpx); }
 .values { display: flex; flex-wrap: wrap; gap: 5rpx 16rpx; color: #75654f; font-size: max(11px, 21rpx); }
 .values view { display: flex; min-width: 0; align-items: center; gap: 5rpx; }
-.values image { width: 25rpx; height: 25rpx; flex: none; }
 .values text { color: #282522; }
 .item-layout { display: grid; grid-template-columns: minmax(0, 1fr) 148rpx; align-items: stretch; gap: 12rpx; }
 .item-options { display: flex; min-width: 0; flex-direction: column; justify-content: center; gap: 7rpx; }

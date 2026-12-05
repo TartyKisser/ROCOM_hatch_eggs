@@ -44,8 +44,6 @@ function createDetailPage(bundle) {
       record: null,
       rareIcon: uiImages.rare,
       noRareIcon: uiImages.noRare,
-      starlightIcon: uiImages.starlight,
-      rockCoinIcon: uiImages.rockCoin,
       loading: false,
       tabs,
       tab: 'overview',

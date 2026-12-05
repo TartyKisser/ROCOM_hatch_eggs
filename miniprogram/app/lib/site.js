@@ -16,7 +16,6 @@ const uiImages = {
   rare: siteImage('web_images/rare.png'),
   noRare: siteImage('web_images/no-rare.png'),
   starlight: siteImage('web_images/values/base-starlight-value.png'),
-  rockCoin: siteImage('web_images/values/base-review-rock-coin.png'),
 }
 
 module.exports = { origin, handbookUrl: `${origin}/handbook_data.json`, siteImage, uiImages }

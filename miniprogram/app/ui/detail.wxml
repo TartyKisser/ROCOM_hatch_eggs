@@ -47,8 +47,8 @@
           <view wx:for="{{record.measurements}}" wx:key="label" class="measure"><text>{{item.label}}</text><text>{{item.value}}</text></view>
         </view>
         <view class="values">
-          <view><image src="{{starlightIcon}}" mode="aspectFit" />基础星光值 <text>{{record.starlight}}</text></view>
-          <view><image src="{{rockCoinIcon}}" mode="aspectFit" />基础回顾洛克贝 <text>{{record.rockCoin}}</text></view>
+          <view>基础星光值 <text>{{record.starlight}}</text></view>
+          <view>基础回顾洛克贝 <text>{{record.rockCoin}}</text></view>
         </view>
       </view>
 
