@@ -82,7 +82,7 @@ function dueReminders(PDO $db, array $config, array $round, array $stock, int $n
 {
     $start = $round['start']->getTimestamp();
     $ids = array_keys($stock);
-    if ($now < $start + 5 * 60 || !$ids) {
+    if ($now < $start + 30 * 60 || !$ids) {
         return [];
     }
     $placeholders = implode(',', array_fill(0, count($ids), '?'));
