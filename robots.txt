@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: http://www.wentao-home.cn/sitemap.xml
+Sitemap: https://wentao-home.cn/sitemap.xml
