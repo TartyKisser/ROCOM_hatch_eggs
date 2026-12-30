@@ -3,24 +3,33 @@ import { createRoot } from 'react-dom/client'
 import { Check } from '@rocokingdom-ui/icons'
 import {
   Button, ButtonNormal, Divider, Input, Layout, LayoutContent, LayoutFooter,
-  Modal, Panel, RadioGroup, RadioItem, RocoShape, RocoTheme, Space, Stack,
+  Modal, Panel, RadioGroup, RadioItem, RocoTheme, Space, Stack,
   Tab, TabList, TabPanel, Tabs, Textarea,
 } from 'rocokingdom-ui'
 import 'rocokingdom-ui/style.css'
 import '../fonts/roco-fonts.css'
 import './home.css'
 import { currentMerchantPeriod, fetchMerchantShop, localMerchantImagePath, merchantPeriodLabels, merchantShopConfig } from './merchant.js'
-import { KingdomWordmark, SiteHeader, SiteWallpaper, siteColors } from './site.jsx'
+import { KingdomWordmark, SiteHeader, siteColors } from './site.jsx'
+import { HomeWallpaper } from './home-wallpaper.jsx'
+import dexIcon from '../../miniprogram/app/pages/home/icons/dex.svg'
+import skillIcon from '../../miniprogram/app/pages/home/icons/skill.svg'
+import eggIcon from '../../miniprogram/app/pages/home/icons/egg.svg'
+import pairIcon from '../../miniprogram/app/pages/home/icons/pair.svg'
+import hatchIcon from '../../miniprogram/app/pages/home/icons/hatch.svg'
+import gardenIcon from '../../miniprogram/app/pages/home/icons/garden.svg'
+import adventureIcon from '../../miniprogram/app/pages/home/icons/adventure.svg'
+import mapIcon from '../../miniprogram/app/pages/home/icons/map.svg'
 
 const tools = [
-  { href: 'handbook.html', group: 'dex', title: '精灵图鉴', description: '查属性、种族值、蛋组与进化链。' },
-  { href: 'skill.html', group: 'dex', title: '技能图鉴', description: '查技能效果、学习方式与适用精灵。' },
-  { href: 'eggPred.html', group: 'home', title: '孵蛋预测', description: '根据蛋的身高与体重推测精灵家族。' },
-  { href: 'pair.html', group: 'home', title: '精灵配对', description: '选择精灵，查看可行的配对关系。' },
-  { href: 'hatch.html', group: 'home', title: '家园小窝排布', description: '安排小窝与精灵位置，规划繁育路线。' },
-  { href: 'home.html', group: 'home', title: '家园查询', description: '按 UID 查询居住精灵、守卫和作物。' },
-  { href: 'adventure.html', group: 'explore', title: '异色抓取推荐', description: '按系别与星光值规划异色抓取。' },
-  { href: 'map.html', group: 'explore', title: '世界地图', description: '浏览点位资料，筛选采集目标。', badge: '测试版' },
+  { href: 'handbook.html', icon: dexIcon, group: 'dex', title: '精灵图鉴', description: '查属性、种族值、蛋组与进化链。' },
+  { href: 'skill.html', icon: skillIcon, group: 'dex', title: '技能图鉴', description: '查技能效果、学习方式与适用精灵。' },
+  { href: 'eggPred.html', icon: eggIcon, group: 'home', title: '孵蛋预测', description: '根据蛋的身高与体重推测精灵家族。' },
+  { href: 'pair.html', icon: pairIcon, group: 'home', title: '精灵配对', description: '选择精灵，查看可行的配对关系。' },
+  { href: 'hatch.html', icon: hatchIcon, group: 'home', title: '家园小窝排布', description: '安排小窝与精灵位置，规划繁育路线。' },
+  { href: 'home.html', icon: gardenIcon, group: 'home', title: '家园查询', description: '按 UID 查询居住精灵、守卫和作物。' },
+  { href: 'adventure.html', icon: adventureIcon, group: 'explore', title: '异色抓取推荐', description: '按系别与星光值规划异色抓取。' },
+  { href: 'map.html', icon: mapIcon, group: 'explore', title: '世界地图', description: '浏览点位资料，筛选采集目标。', badge: '测试版' },
 ]
 
 const toolGroups = [
@@ -130,10 +139,9 @@ function Hero() {
 
 function ToolCard({ tool }) {
   return (
-    <Panel as="a" material="paperSoft" href={tool.href} className="tool-card" data-group={tool.group}
+    <Panel as="a" material="paperSoft" href={tool.href} className="tool-card"
       contentClassName="tool-card-inner">
-      <RocoShape shape="square" background="var(--tool-mark-bg)" color="var(--tool-mark-color)"
-        className="tool-mark" aria-hidden="true"><span className="tool-symbol" /></RocoShape>
+      <img className="tool-mark" src={tool.icon} alt="" width="52" height="52" />
       <div className="tool-copy">
         <h3>{tool.title}{tool.badge && <span className="tool-note">{tool.badge}</span>}</h3>
         <p>{tool.description}</p>
@@ -275,8 +283,8 @@ function App() {
   return (
     <RocoTheme colors={siteColors}>
       <Layout as="div" className="site-layout" material="paper">
-        <SiteWallpaper />
         <SiteHeader><Feedback /></SiteHeader>
+        <HomeWallpaper />
         <LayoutContent className="site-width home-main" padded={false}>
           <Hero />
           <div className="home-content">

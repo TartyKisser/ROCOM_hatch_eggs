@@ -16,6 +16,11 @@ const rareChoices = [
   { value: 'no', label: '无异色' },
 ]
 
+const orderChoices = [
+  { value: 'asc', label: '正序' },
+  { value: 'desc', label: '倒序' },
+]
+
 function GalleryControls({ groups, filters, setFilters }) {
   const groupChoices = useMemo(() => [
     { value: ALL, label: '全部蛋组' },
@@ -78,8 +83,13 @@ const SpeciesCard = memo(function SpeciesCard({ record }) {
   )
 })
 
-export function Gallery({ index, groups, filters, setFilters }) {
-  const records = useMemo(() => filterRecords(index, filters), [index, filters])
+export function Gallery({ index, groups, filters, setFilters, order, setOrder }) {
+  const records = useMemo(() => {
+    const results = filterRecords(index, filters)
+    // Sort the filtered copy by number, preserving the order of forms with the same number.
+    const direction = order === 'desc' ? -1 : 1
+    return results.sort((a, b) => direction * (Number(a.number) - Number(b.number)))
+  }, [index, filters, order])
 
   return (
     <>
@@ -88,6 +98,7 @@ export function Gallery({ index, groups, filters, setFilters }) {
         <div className="dex-results-header">
           <h2 className="section-heading" id="dex-result-title">精灵列表</h2>
           <p role="status" className="dex-result-count">显示 {records.length} / {index.length} 只</p>
+          <ChoiceBar label="按图鉴编号排序" value={order} choices={orderChoices} onChange={setOrder} />
         </div>
         {records.length ? (
           <div className="dex-grid">{records.map(record => <SpeciesCard key={record.id} record={record} />)}</div>

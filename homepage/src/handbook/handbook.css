@@ -72,6 +72,7 @@
 }
 
 .dex-result-count {
+  margin-right: auto;
   border: 1px solid var(--dex-border);
   border-radius: 12px;
   padding: 6px 10px;
@@ -328,6 +329,9 @@
   .dex-card-body h3 { font-size: 14px; }
   .dex-card-rare { width: 19px; height: 19px; }
   .dex-results { margin-top: 18px; }
+  .dex-results-header { gap: 6px; }
+  .dex-results-header .rk-radio-item { padding-inline: 9px; }
+  .dex-result-count { padding-inline: 6px; }
   .dex-profile .dex-profile-content { grid-template-columns: minmax(0, 1fr); }
   .dex-portrait-stage { min-height: 220px; padding: 15px 20px 32px; border-right: none; border-bottom: 1px solid var(--dex-border); }
   .dex-portrait { width: min(72%, 218px); }
@@ -335,6 +339,11 @@
   .dex-evolution { gap: 5px; }
   .dex-evolution-card { flex-basis: clamp(72px, 27%, 94px); }
   .dex-section .dex-section-content { padding: 12px; }
+}
+
+@media (max-width: 355px) {
+  .dex-results-header .section-heading { font-size: 18px; gap: 5px; }
+  .dex-result-count { border: 0; padding-inline: 0; background: transparent; }
 }
 
 @media (prefers-reduced-motion: reduce) {

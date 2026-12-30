@@ -31,6 +31,7 @@ function Catalogue({ records }) {
   const currentId = useRef(id)
   const galleryScroll = useRef(0)
   const [filters, setFilters] = useState(emptyFilters)
+  const [order, setOrder] = useState('asc')
   const selected = byId.get(id)
 
   useEffect(() => {
@@ -70,7 +71,8 @@ function Catalogue({ records }) {
   ) : (
     <>
       <Intro />
-      <Gallery index={index} groups={groups} filters={filters} setFilters={setFilters} />
+      <Gallery index={index} groups={groups} filters={filters} setFilters={setFilters}
+        order={order} setOrder={setOrder} />
     </>
   )
 }
