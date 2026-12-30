@@ -27,6 +27,11 @@
   <view class="results-heading">
     <text class="results-title">精灵列表</text>
     <text class="result-count">{{matching}} / {{count}} 只</text>
+    <view class="results-order">
+      <button wx:for="{{orderOptions}}" wx:key="value" class="button {{order === item.value ? 'button-selected' : ''}}"
+        hover-class="pressed" aria-label="按编号{{item.label}}排列" aria-pressed="{{order === item.value}}"
+        data-order="{{item.value}}" bindtap="changeOrder">{{item.label}}</button>
+    </view>
   </view>
   <view wx:if="{{syncNote}}" class="muted sync-note">{{syncNote}}，可下拉更新。</view>
 

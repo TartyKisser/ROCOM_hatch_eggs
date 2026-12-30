@@ -1,8 +1,8 @@
 import React from 'react'
 import { LayoutHeader } from 'rocokingdom-ui'
 import kingdomLogo from '../assets/roco-kingdom-logo.png'
-import wallpaper from '../assets/season-wallpaper.webp'
-import wallpaperMobile from '../assets/season-wallpaper-mobile.webp'
+import wallpaper from '../assets/s6-wishes.webp'
+import wallpaperMobile from '../assets/s6-wishes-mobile.webp'
 
 export { siteColors } from './site-colors.js'
 
@@ -31,8 +31,8 @@ export function SiteHeader({ children }) {
 export function SiteWallpaper() {
   return (
     <picture className="site-wallpaper" aria-hidden="true">
-      <source media="(max-width: 560px)" srcSet={wallpaperMobile} width="1080" height="2101" />
-      <img src={wallpaper} width="2560" height="1440" alt="" fetchPriority="high" />
+      <source media="(max-width: 560px)" srcSet={wallpaperMobile} width="1080" height="1950" />
+      <img src={wallpaper} width="2560" height="1733" alt="" fetchPriority="high" />
     </picture>
   )
 }

@@ -51,7 +51,9 @@ python3 miniprogram/scripts/build_dex.py
 
 脚本使用支持 WOFF2 的 FontTools。需要安装时使用 `python3 -m pip install 'fonttools[woff]'`。将生成的 `miniprogram/app/generated/` 和 `miniprogram/app/app.json` 一起提交。小程序界面源码或内置图鉴变动后，在开发者工具中上传新版本。
 
-壁纸、字标、字体和精灵图片沿用当前网页版素材。
+精灵列表支持按图鉴编号正序或倒序查看。筛选、下拉刷新和从详情返回时保留当前排序，同编号的不同形态保持原有顺序。
+
+首页通过 HTTPS 加载网站 `homepage/assets/` 中的 `s6-wishes.webp`、`s6-wings.webp` 和 `s6-studio.webp`，每 6 秒自动切换一次。壁纸顺序在 `app/pages/home/index.js` 中配置，间隔和动画时长在 `app/pages/home/index.wxml` 的 `swiper` 中设置。精灵图鉴横幅固定使用首页第一张图 `s6-wishes.webp`，取景由 `app/pages/index/index.wxss` 控制。字标、字体和精灵图片沿用网页版素材。
 
 ## 更新地图素材
 

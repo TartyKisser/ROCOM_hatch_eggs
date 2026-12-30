@@ -11,7 +11,7 @@ function siteImage(file, version) {
 }
 
 const uiImages = {
-  wallpaper: siteImage('homepage/assets/season-wallpaper-mobile.webp'),
+  wallpaper: siteImage('homepage/assets/s6-wishes.webp'),
   logo: siteImage('homepage/assets/roco-kingdom-logo.png'),
   rare: siteImage('web_images/rare.png'),
   noRare: siteImage('web_images/no-rare.png'),

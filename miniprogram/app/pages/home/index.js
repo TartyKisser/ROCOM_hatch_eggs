@@ -5,6 +5,9 @@ const { parseMerchant } = require('./merchant')
 
 const gardenUidKey = 'rocom_home_bound_uid'
 const emptyGardenStats = harvestStats({}).map(stat => ({ ...stat, value: '—' }))
+const wallpapers = ['wishes', 'wings', 'studio'].map(id => ({
+  id, src: siteImage(`homepage/assets/s6-${id}.webp`),
+}))
 
 const tools = [
   { id: 'dex', group: 'dex', title: '精灵图鉴', note: '属性、种族值、蛋组与进化', route: '/pages/index/index' },
@@ -23,7 +26,7 @@ const tools = [
 
 Page({
   data: {
-    wallpaper: uiImages.wallpaper, logo: uiImages.logo, coin: siteImage('web_images/coin.png'),
+    wallpapers, homeVisible: false, logo: uiImages.logo, coin: siteImage('web_images/coin.png'),
     merchantCover: siteImage('homepage/assets/roco-map-bg.webp'),
     tools,
     shop: [], hours: '', merchantNote: '正在获取当前商品…', loading: false,
@@ -37,10 +40,19 @@ Page({
     if (validUid(uid)) this.setData({ 'garden.uid': uid })
     this.refreshMerchant()
   },
-  onShow() { this.refreshGarden() },
+  onShow() {
+    this.setData({ homeVisible: true })
+    this.refreshGarden()
+  },
+  onHide() { this.setData({ homeVisible: false }) },
   onUnload() { this.unloaded = true },
   onPullDownRefresh() {
+    if (this.data.wallpapers.length < wallpapers.length) this.setData({ wallpapers })
     return Promise.all([this.refreshMerchant(), this.refreshGarden(true)]).finally(() => wx.stopPullDownRefresh())
+  },
+
+  onWallpaperError({ currentTarget: { dataset: { id } } }) {
+    this.setData({ wallpapers: this.data.wallpapers.filter(slide => slide.id !== id) })
   },
 
   async refreshMerchant() {

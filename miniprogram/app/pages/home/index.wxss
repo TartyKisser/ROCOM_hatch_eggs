@@ -1,7 +1,11 @@
 @import "../../ui/tools.wxss";
 
 .landing-hero { position: relative; height: 236rpx; overflow: hidden; background: #25364d; }
-.landing-cover, .landing-shade { position: absolute; inset: 0; width: 100%; height: 100%; }
+.landing-wallpapers, .landing-shade { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.landing-slide { overflow: hidden; }
+.landing-cover { display: block; width: 100%; height: 100%; }
+/* Frame the two characters to the right of the title in the taller S6 key art. */
+.landing-wishes { position: absolute; left: 0; top: -152rpx; width: 950rpx; height: 644rpx; }
 .landing-shade { background: linear-gradient(90deg, #172337ec, #17233750 65%, transparent); }
 .landing-copy { position: relative; padding-top: 24rpx; color: #fff6e6; text-shadow: 0 3rpx 9rpx #162035b5; }
 .wordmark { width: 152rpx; height: calc(152rpx * 217 / 851); overflow: hidden; }

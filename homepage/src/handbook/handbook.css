@@ -1,3 +1,5 @@
+@import '../inner-wallpaper.css';
+
 .handbook-layout {
   --hero-height: clamp(167px, 16vw, 213px);
   --dex-border: #e1d2ba;
@@ -5,7 +7,6 @@
 }
 
 .handbook-layout .site-wallpaper { height: calc(var(--hero-height) + 151px); }
-.handbook-layout .site-wallpaper img { object-position: center 29%; }
 .handbook-layout .site-wallpaper::after {
   background: linear-gradient(180deg, transparent 48%, #f5f0e6), var(--wallpaper-shade);
 }
@@ -311,11 +312,7 @@
 
 @media (max-width: 560px) {
   .handbook-layout { --hero-height: 153px; }
-  .handbook-layout .site-wallpaper {
-    --wallpaper-shade: linear-gradient(90deg, #172337d9, #1723377f 72%, #17233732);
-    height: calc(var(--header-height) + var(--hero-height) + 91px);
-  }
-  .handbook-layout .site-wallpaper img { object-position: center 37%; }
+  .handbook-layout .site-wallpaper { height: calc(var(--header-height) + var(--hero-height) + 91px); }
   .site-layout .handbook-main { padding-bottom: 31px; }
   .dex-intro h1 { font-size: 46px; }
   .dex-intro p { font-size: 12px; }

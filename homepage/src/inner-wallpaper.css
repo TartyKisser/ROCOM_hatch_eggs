@@ -1,0 +1,42 @@
+/* Keep the characters to the right of the title in short module headers. */
+picture.site-wallpaper {
+  overflow: hidden;
+  background: #263755;
+}
+
+picture.site-wallpaper img {
+  width: 132%;
+  max-width: none;
+  object-position: center calc(40% - 12px);
+}
+
+@media (min-width: 561px) and (max-width: 960px) {
+  picture.site-wallpaper {
+    --wallpaper-shade: linear-gradient(90deg, #172337, #17233798 45%, #17233715 74%),
+      linear-gradient(180deg, transparent 21%, #17233788 39%, transparent 64%);
+  }
+
+  picture.site-wallpaper img {
+    margin-left: 3%;
+    width: 152%;
+    object-position: center calc(39% - 53px);
+  }
+}
+
+@media (max-width: 560px) {
+  picture.site-wallpaper {
+    --art-start: 36%;
+    --wallpaper-shade: linear-gradient(90deg, #18253b, #263755 var(--art-start), #17233705 calc(var(--art-start) + 40%)),
+      linear-gradient(180deg, transparent 39%, #172337a1 54%, transparent 78%);
+  }
+
+  picture.site-wallpaper img {
+    margin-left: var(--art-start);
+    width: 94%;
+    object-position: center calc(41% - 20px);
+  }
+
+  /* The longer hatch title needs more space on the left. */
+  .tool-page-hatch picture.site-wallpaper { --art-start: 46%; }
+  .tool-page-hatch picture.site-wallpaper img { width: 118%; }
+}

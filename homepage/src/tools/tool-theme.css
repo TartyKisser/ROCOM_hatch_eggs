@@ -1,6 +1,7 @@
 @import 'rocokingdom-ui/style.css' layer(rocokingdom-ui);
 @import '../../fonts/roco-fonts.css';
 @import '../home.css';
+@import '../inner-wallpaper.css';
 
 body.tool-page {
   --primary: #ad7427;
@@ -22,7 +23,6 @@ body.tool-page {
 
 .tool-layout { --hero-height: clamp(155px, 15vw, 202px); }
 .tool-layout .site-wallpaper { height: calc(var(--hero-height) + 135px); }
-.tool-layout .site-wallpaper img { object-position: center 29%; }
 .tool-layout .site-wallpaper::after {
   background: linear-gradient(180deg, transparent 45%, #f5f0e6), var(--wallpaper-shade);
 }
@@ -203,11 +203,7 @@ body.tool-page {
 
 @media (max-width: 560px) {
   .tool-layout { --hero-height: 136px; }
-  .tool-layout .site-wallpaper {
-    --wallpaper-shade: linear-gradient(90deg, #172337d9, #1723377f 72%, #17233732);
-    height: calc(var(--header-height) + var(--hero-height) + 80px);
-  }
-  .tool-layout .site-wallpaper img { object-position: center 37%; }
+  .tool-layout .site-wallpaper { height: calc(var(--header-height) + var(--hero-height) + 80px); }
   .tool-intro h1 { font-size: clamp(30px, 9.3vw, 44px); }
   .tool-intro p { max-width: 320px; font-size: 12px; }
   .tool-home-link { padding-inline: 12px; font-size: 12px; }

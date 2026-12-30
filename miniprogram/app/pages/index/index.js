@@ -13,6 +13,8 @@ const rareChoices = [allChoice, { label: '有异色', value: 'yes' }, { label: '
 Page({
   data: {
     filters: emptyFilters,
+    order: 'asc',
+    orderOptions: [{ value: 'asc', label: '正序' }, { value: 'desc', label: '倒序' }],
     wallpaper: uiImages.wallpaper,
     logo: uiImages.logo,
     rareIcon: uiImages.rare,
@@ -50,7 +52,7 @@ Page({
     if (catalogue !== this.catalogue || (reachable && (force || this.data.syncNote))) {
       this.catalogue = catalogue
       this.failedThumbnails.clear()
-      this.updateFilters(this.data.filters, Math.max(PAGE_SIZE, this.data.cards.length))
+      this.updateFilters(this.data.filters, { limit: Math.max(PAGE_SIZE, this.data.cards.length) })
     }
     this.setData({ syncNote: reachable ? '' : catalogue.online ? '正在显示最近同步的资料' : '正在显示随版本提供的资料' })
   },
@@ -59,10 +61,12 @@ Page({
     return this.failedThumbnails.has(card.id) ? { ...card, thumb: '' } : card
   },
 
-  updateFilters(filters, limit = PAGE_SIZE) {
+  updateFilters(filters, { order = this.data.order, limit = PAGE_SIZE } = {}) {
     const { eggGroups, index } = this.catalogue
     if (filters.eggGroup && !eggGroups.includes(filters.eggGroup)) filters = { ...filters, eggGroup: '' }
+    const direction = order === 'desc' ? -1 : 1
     this.matchingCards = filterCards(filters, this.catalogue)
+      .sort((a, b) => direction * (Number(a.number) - Number(b.number)))
     const cards = this.matchingCards.slice(0, limit).map(card => this.withThumbnail(card))
     const filterChoices = {
       attribute: typeChoices,
@@ -71,6 +75,7 @@ Page({
     }
     this.setData({
       filters,
+      order,
       cards,
       count: index.length,
       filterControls: Object.entries(filterLabels).map(([key, label]) => {
@@ -88,6 +93,10 @@ Page({
 
   selectFilter({ detail: { key, value } }) {
     this.updateFilters({ ...this.data.filters, [key]: value })
+  },
+
+  changeOrder({ currentTarget: { dataset: { order } } }) {
+    if (order !== this.data.order) this.updateFilters(this.data.filters, { order })
   },
 
   clearFilters() {

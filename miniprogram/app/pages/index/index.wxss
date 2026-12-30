@@ -1,6 +1,8 @@
 .hero { position: relative; height: 165rpx; overflow: hidden; background: #25364d; }
-.hero-cover, .hero-shade { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero-cover { position: absolute; left: 0; top: -184rpx; width: 950rpx; height: 644rpx; }
 .hero-shade {
+  position: absolute;
+  inset: 0;
   background: linear-gradient(180deg, transparent 76%, #f5f0e6 100%),
     linear-gradient(90deg, #172337ed, #17233784 49%, #17233720 85%);
 }
@@ -43,9 +45,11 @@
 }
 .search-row button { flex: 0 0 auto; border-radius: 12rpx; }
 .catalogue-filters { margin-top: 9rpx; }
-.results-heading { display: flex; justify-content: space-between; align-items: center; margin: 21rpx 0 11rpx; }
+.results-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 10rpx; margin: 21rpx 0 11rpx; }
 .results-title { font-size: max(16px, 31rpx); font-weight: 700; }
 .result-count { border: 1px solid #e1d2ba; border-radius: 999rpx; padding: 5rpx 11rpx; background: #f1e8d8; color: #695e52; font-size: max(11px, 20rpx); }
+.results-order { display: flex; gap: 8rpx; margin-left: auto; }
+.results-order .button { min-width: max(44px, 96rpx); min-height: max(32px, 60rpx); padding: 0 14rpx; }
 .sync-note { margin: 0 0 9rpx; }
 .dex-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11rpx; }
 .dex-card { overflow: hidden; min-width: 0; border-radius: 16rpx; box-shadow: 0 3rpx 0 #e6d8c2; }

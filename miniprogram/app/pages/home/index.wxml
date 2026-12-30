@@ -1,5 +1,12 @@
 <view class="landing-hero">
-  <image class="landing-cover" src="{{wallpaper}}" mode="aspectFill" webp="{{true}}" />
+  <swiper wx:if="{{wallpapers.length}}" class="landing-wallpapers" aria-hidden="{{true}}"
+    autoplay="{{homeVisible && wallpapers.length > 1}}" circular="{{wallpapers.length > 1}}"
+    interval="{{6000}}" duration="{{800}}" indicator-dots="{{false}}">
+    <swiper-item wx:for="{{wallpapers}}" wx:key="id" class="landing-slide">
+      <image class="landing-cover landing-{{item.id}}" src="{{item.src}}" mode="aspectFill" webp="{{true}}"
+        data-id="{{item.id}}" binderror="onWallpaperError" />
+    </swiper-item>
+  </swiper>
   <view class="landing-shade" />
   <view class="shell landing-copy">
     <view class="wordmark"><image src="{{logo}}" mode="aspectFit" aria-label="洛克王国" /></view>
