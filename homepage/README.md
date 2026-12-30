@@ -53,7 +53,7 @@ ssh -N -L 8080:127.0.0.1:8080 lwt@8a100.yangtan.top
 
 首屏和导航都展示了 `roco-kingdom-logo.png` 的中文部分。商人卡片采用组件库示例中的地图底图，底图已缩小并转换为 WebP。[组件库标题素材](https://github.com/rookie-orange/rocokingdom-ui/blob/2c8a1f6b65b423be7799f3a9ce6b1182064622fe/apps/website/src/assets/roco-kingdom-logo.png) · [组件库地图素材](https://github.com/rookie-orange/rocokingdom-ui/blob/2c8a1f6b65b423be7799f3a9ce6b1182064622fe/apps/website/src/assets/roco-map-bg.png)
 
-首页按 A 共绘祈愿、C 紫翼精灵、E 绘梦屋的顺序循环展示 S6 壁纸。每张停留约 6 秒，可手动切换、暂停或恢复。开启系统“减少动态效果”时默认暂停。要调整顺序或间隔，请修改 `src/home-wallpaper.jsx` 的 `slides` 或 `interval`（毫秒）。更换首张图片时，请同步更新 `index.html` 的预加载地址。
+首页按 A 共绘祈愿、C 紫翼精灵、E 绘梦屋的顺序循环展示 S6 壁纸。每 6 秒自动切换一次，开启系统“减少动态效果”时暂停轮播。要调整顺序或间隔，请修改 `src/home-wallpaper.jsx` 的 `slides` 或 `interval`（毫秒）。更换首张图片时，请同步更新 `index.html` 的预加载地址。
 
 图片由网站本地提供。A 采用官网的[横版](https://game.gtimg.cn/images/rocom/act/a20260706preview/web/part1/20261223/bg.webp)和[竖版](https://game.gtimg.cn/images/rocom/act/a20260706preview/m/part1/20261223/bg.webp)，[C 紫翼精灵](https://www.taptap.cn/moment/884765372199210892)和 [E 绘梦屋](https://www.taptap.cn/moment/884033975079666380)从官方宣传图中裁切。图鉴等内页继续使用原有的[桌面壁纸](https://game.gtimg.cn/images/rocom/act/a20260706preview/web/part1/20261026/bg.webp)和[手机壁纸](https://game.gtimg.cn/images/rocom/act/a20260706preview/m/part1/20261026/bg.webp)。
 

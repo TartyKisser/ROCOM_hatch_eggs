@@ -30,55 +30,8 @@
   to { visibility: visible; transform: translateX(-100%); }
 }
 
-.wallpaper-controls {
-  position: absolute;
-  z-index: 1;
-  top: calc(var(--header-height) + var(--hero-height) - 29px);
-  right: max(32px, (100% - 1200px) / 2);
-  display: flex;
-  align-items: center;
-  padding: 0 4px;
-  border: 1px solid #fff4d255;
-  border-radius: 24px;
-  background: #192234aa;
-  box-shadow: 0 2px 7px #141a2f25;
-}
-
-.wallpaper-controls button {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 34px;
-  padding: 0;
-  background: none;
-  border: 0;
-  border-radius: 50%;
-  cursor: pointer;
-}
-
-.wallpaper-controls button:focus-visible { outline-color: #ffcd72; outline-offset: 0; }
-.wallpaper-controls button:disabled { opacity: .4; cursor: default; }
-.wallpaper-controls button::before { content: ''; }
-.wallpaper-controls [aria-pressed]::before {
-  width: 8px;
-  height: 8px;
-  border-radius: 8px;
-  background: #fff8e7;
-}
-
-.wallpaper-controls [aria-pressed="true"]::before { width: 22px; background: var(--gold); }
-.wallpaper-playback::before { width: 9px; height: 11px; border-inline: 3px solid #fff8e7; }
-.wallpaper-playback[data-paused="true"]::before {
-  width: 0;
-  height: 0;
-  border: 6px solid transparent;
-  border-left: 10px solid #fff8e7;
-  border-right: 0;
-}
-
 @media (max-width: 560px) {
   .home-wallpaper .wallpaper-wishes img { width: 100%; object-position: center 52%; }
   .home-wallpaper .wallpaper-wings img { object-position: 67% center; }
   .home-wallpaper .wallpaper-studio img { object-position: 90% center; }
-  .wallpaper-controls { top: calc(var(--header-height) + 12px); right: 14px; }
 }
