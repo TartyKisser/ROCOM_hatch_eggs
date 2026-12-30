@@ -13,8 +13,8 @@
   <view class="panel filters">
     <view class="search-row">
       <view class="search-field">
-        <input class="search" aria-label="搜索编号、名称或分布" value="{{filters.query}}" bindinput="onSearch" confirm-type="search" />
-        <text wx:if="{{!filters.query}}" class="search-hint" aria-hidden="true">搜索编号、名称或分布</text>
+        <input class="search" aria-label="搜索编号、名称、分布或赛季" value="{{filters.query}}" bindinput="onSearch" confirm-type="search" />
+        <text wx:if="{{!filters.query}}" class="search-hint" aria-hidden="true">搜索编号、名称、分布或赛季</text>
       </view>
       <button class="button button-dark" hover-class="pressed" disabled="{{!isFiltered}}" bindtap="clearFilters">清空</button>
     </view>

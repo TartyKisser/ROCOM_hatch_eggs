@@ -29,7 +29,7 @@ function unpackRecord([number, title, attributes, eggGroups, distribution, detai
     search = normalize([number, title, ...(attributes || []), distribution].join('')),
   } = overrides
   const { thumb = `sprite_imgs/portrait-small/${id}-portrait.png` } = overrides
-  return { id, number, title, attributes, eggGroups, distribution, package: detailPackage, rare, search, thumb }
+  return { id, number, title, attributes, eggGroups, distribution, package: detailPackage, rare, search, thumb, seasons: overrides.seasons }
 }
 
 function toEntry(record, online, version) {
@@ -44,6 +44,7 @@ function toEntry(record, online, version) {
     id: record.id,
     title: record.title,
     number: record.number,
+    seasons: record.seasons || [],
     rare: Boolean(record.rare),
     eggGroups,
     types: attributes.map(label => typesByName.get(label) || { label }),
@@ -61,11 +62,12 @@ function toEntry(record, online, version) {
   }
 }
 
-function createCatalogue(source, online, version) {
+function createCatalogue(source, online, version, skillSeasons = {}) {
   const index = source.map(record => toEntry(record, online, version))
   return {
     online,
     version,
+    skillSeasons,
     index,
     byId: new Map(index.map(({ card }) => [card.id, card])),
     details: online ? new Map(source.map(record => [record.id, record])) : null,
@@ -76,8 +78,8 @@ function createCatalogue(source, online, version) {
 const bundled = createCatalogue(records.map(unpackRecord), false, '')
 let online = null
 
-function setOnlineCatalogue(source, version) {
-  const catalogue = createCatalogue(source, true, version)
+function setOnlineCatalogue({ records, skillSeasons }, version) {
+  const catalogue = createCatalogue(records, true, version, skillSeasons)
   online = catalogue
   return catalogue
 }
@@ -88,8 +90,9 @@ function getCatalogue(preferOnline = true) {
 
 function filterCards({ query, attribute, eggGroup, rare }, catalogue = getCatalogue()) {
   const term = normalize(query)
+  const season = /^s\d+$/.test(term) ? term.toUpperCase() : ''
   return catalogue.index.filter(entry =>
-    (!term || entry.search.includes(term))
+    (season ? entry.card.seasons.includes(season) : entry.search.includes(term))
     && (!attribute || entry.attributes.includes(attribute))
     && (!eggGroup || entry.card.eggGroups.includes(eggGroup))
     && (!rare || entry.card.rare === (rare === 'yes')),

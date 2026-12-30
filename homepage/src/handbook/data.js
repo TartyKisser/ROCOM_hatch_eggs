@@ -35,8 +35,9 @@ export function searchEntry(record) {
 
 export function filterRecords(index, filters) {
   const keyword = normalize(filters.query)
+  const season = /^s\d+$/.test(keyword) ? keyword.toUpperCase() : ''
   return index.filter(({ record, types, groups, text }) =>
-    (!keyword || text.includes(keyword)) &&
+    (season ? record.seasons?.includes(season) : text.includes(keyword)) &&
     (filters.attribute === ALL || types.includes(filters.attribute)) &&
     (filters.eggGroup === ALL || groups.includes(filters.eggGroup)) &&
     (filters.rare === ALL || Boolean(record.rare) === (filters.rare === 'yes')),

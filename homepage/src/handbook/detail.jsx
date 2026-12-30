@@ -59,7 +59,7 @@ function Profile({ record }) {
         )}
       </div>
       <div className="dex-profile-copy">
-        <div className="dex-profile-number">No. {record.number}</div>
+        <div className="dex-profile-number">No. {record.number}{record.seasons?.length ? ` · ${record.seasons.join(' / ')}` : ''}</div>
         <RuneText as="h1" id="dex-detail-title" className="dex-profile-title">{record.title}</RuneText>
         <TypeBadges record={record} />
         <dl className="dex-profile-facts">
@@ -116,12 +116,22 @@ function ItemImages({ record }) {
 }
 
 function Evolution({ record, byId }) {
-  const chain = Array.isArray(record.evolution) ? record.evolution.filter(Boolean) : []
+  const [branch, setBranch] = useState('0')
+  const branches = record.evolutionBranches || []
+  const chain = branches[branch] || record.evolution || []
+  const options = branches.map((ids, index) => {
+    const last = ids[ids.length - 1]
+    const title = byId.get(last)?.title || last
+    return { value: String(index), label: title.replace(/^.+（(.+)）$/, '$1') }
+  })
 
   return (
     <DetailSection title="进化链" className="dex-evolution-section">
+      {options.length > 1 && (
+        <ChoiceBar label="进化分支" choices={options} value={branch} onChange={setBranch} />
+      )}
       {chain.length > 1 ? (
-        <div className="dex-evolution">
+        <div className="dex-evolution" key={branch}>
           {chain.map((id, index) => {
             const stage = byId.get(id)
             const current = id === record.id
@@ -224,7 +234,7 @@ function Skills({ record, source, setSource }) {
                 <h3>{skill.name}{skill.level && <small>{skill.level}</small>}</h3>
                 <div className="dex-skill-tags">
                   {[skill.source, skill.cost && `耗能 ${skill.cost}`, skill.category, skill.type && `${skill.type}系`,
-                    Number(skill.power) > 0 && `威力 ${skill.power}`].filter(Boolean).map((label, tag) => (
+                    skill.power && skill.power !== '0' && `威力 ${skill.power}`].filter(Boolean).map((label, tag) => (
                     <span className="dex-tag" key={tag}>{label}</span>
                   ))}
                 </div>

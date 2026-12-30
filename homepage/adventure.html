@@ -1202,7 +1202,7 @@
             return Number.isFinite(value) ? value : 0;
         }
 
-        function familyKey(record) {
+        function familyEvolution(record) {
             const evolution = Array.isArray(record.evolution) && record.evolution.length
                 ? record.evolution
                 : [record.id];
@@ -1211,7 +1211,7 @@
                 return (number && canonicalRecordByNumber.get(number))
                     ? canonicalRecordByNumber.get(number).id
                     : id;
-            })).join('|');
+            }));
         }
 
         function familyRepresentative(members, evolutionIds) {
@@ -1255,16 +1255,17 @@
             return [...new Set(values.filter(Boolean))];
         }
 
-        function buildCandidateFamilies(sourceRecords) {
+        function buildCandidateFamilies(sourceRecords, mergeBranches = false) {
             const familyMap = new Map();
             sourceRecords.forEach(record => {
-                const key = familyKey(record);
+                const ids = familyEvolution(record);
+                // 分支进化的异色目标（如毛线虫）共用初始形态，刷取素材仍按原进化链计分。
+                const key = mergeBranches ? ids[0] : ids.join('|');
                 if (!familyMap.has(key)) {
-                    familyMap.set(key, {
-                        key,
-                        evolutionIds: key.split('|').filter(Boolean),
-                        members: []
-                    });
+                    familyMap.set(key, { key, evolutionIds: ids, members: [] });
+                } else if (mergeBranches) {
+                    const family = familyMap.get(key);
+                    family.evolutionIds = uniqueList([...family.evolutionIds, ...ids]);
                 }
                 familyMap.get(key).members.push(record);
             });
@@ -1285,6 +1286,7 @@
                 return {
                     id: family.key,
                     key: family.key,
+                    rootId: family.evolutionIds[0],
                     number: representative.number,
                     title,
                     portrait: representative.portrait,
@@ -1716,14 +1718,14 @@
                 canonicalRecordByNumber = buildFirstRecordIndex(handbook.records || []);
                 const records = [...canonicalRecordByNumber.values()];
                 const rareNumbers = new Set(rareRows.map(row => normalizeNumber(row['图鉴编号'])));
-                targetFamilies = buildCandidateFamilies(records)
+                targetFamilies = buildCandidateFamilies(records, true)
                     .filter(family => family.members.some(member => rareNumbers.has(member.number)));
                 const targetKeys = new Set(targetFamilies.map(family => family.key));
                 candidates = buildCandidateFamilies(records.filter(record => (
                     Number.isFinite(record.baseStarlightValue)
                     && hasUsableEggGroup(record)
                     && fruitPaths.has(record['icon-fruit'])
-                ))).filter(family => !targetKeys.has(family.key));
+                ))).filter(family => !targetKeys.has(family.rootId));
 
                 renderSortPriority();
                 renderBrushModeControls();

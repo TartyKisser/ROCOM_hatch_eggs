@@ -1,14 +1,14 @@
 const { handbookRecords, normalize, smallPortrait, openRecord, appendRows } = require('../../lib/tool-data')
-const { typeOptions } = require('../../lib/catalog')
+const { typeOptions, getCatalogue } = require('../../lib/catalog')
 const { siteImage } = require('../../lib/site')
-const { buildSkills, compareSkills, acquisition } = require('./engine')
+const { buildSkills, compareSkills, acquisition, researchFor } = require('./engine')
 
 const batchSize = 24
 
 function skillCard(skill) {
   return {
     name: skill.name, type: skill.type, icon: siteImage(skill.icon), description: skill.description,
-    meta: [skill.category, skill.cost && `耗能 ${skill.cost}`, Number(skill.power) > 0 && `威力 ${skill.power}`].filter(Boolean).join(' · '),
+    meta: [skill.category, skill.cost && `耗能 ${skill.cost}`, skill.power && skill.power !== '0' && `威力 ${skill.power}`].filter(Boolean).join(' · '),
     users: skill.users.length,
   }
 }
@@ -41,6 +41,7 @@ Page({
       const records = await handbookRecords({ force: Boolean(this.retried) })
       if (this.unloaded) return
       this.records = new Map(records.map(record => [record.id, record]))
+      this.skillSeasons = getCatalogue().skillSeasons
       this.skills = buildSkills(records)
       this.sorted = [...this.skills.values()].sort(compareSkills)
       this.setData({ total: this.sorted.length })
@@ -57,11 +58,13 @@ Page({
     if (!this.sorted) return
     const { query, typeFilter, categoryFilter, petId } = this.data
     const keyword = normalize(query)
+    const season = /^s\d+$/.test(keyword) ? keyword.toUpperCase() : ''
     const type = typeFilter.index ? typeFilter.options[typeFilter.index].label : ''
     const category = categoryFilter.index ? categoryFilter.options[categoryFilter.index].label : ''
     const record = this.records.get(petId)
     const pool = record ? [...new Set((record.skills || []).map(skill => skill?.name))].map(name => this.skills.get(name)).filter(Boolean) : this.sorted
-    this.results = pool.filter(skill => normalize(skill.name).includes(keyword) && (!type || type === skill.type)
+    this.results = pool.filter(skill => (season ? this.skillSeasons[skill.name] === season : normalize(skill.name).includes(keyword))
+      && (!type || type === skill.type)
       && (!category || category === skill.category))
     const rows = this.results.slice(0, batchSize).map(skillCard)
     this.setData({ rows, count: this.results.length, more: rows.length < this.results.length })
@@ -97,8 +100,9 @@ Page({
   openSkill({ currentTarget: { dataset: { name } } }) {
     this.current = this.skills.get(name)
     if (!this.current) return
+    if (!this.current.research) this.current.research = researchFor(this.records.values(), name)
     this.groups = acquisition(this.current)
-    this.setData({ detail: skillCard(this.current), openGroup: '', groupPets: [],
+    this.setData({ detail: { ...skillCard(this.current), season: this.skillSeasons[name] || '' }, openGroup: '', groupPets: [],
       groups: this.groups.map(group => ({ key: group.key, label: `${group.source}：${group.unlock}`, count: group.pets.size })),
       research: this.researchRows(batchSize), researchTotal: this.current.research.length,
       users: this.userRows(batchSize), userTotal: this.current.users.length })

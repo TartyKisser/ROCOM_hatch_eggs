@@ -99,6 +99,18 @@
       "pages": [
         "index"
       ]
+    },
+    {
+      "root": "generated/dex-13",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "generated/dex-14",
+      "pages": [
+        "index"
+      ]
     }
   ]
 }

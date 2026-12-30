@@ -913,7 +913,7 @@
                     </label>
                     <label class="search-field">
                         <div class="filter-label">技能名称</div>
-                        <input id="skillSearchInput" class="search-input" type="search" placeholder="搜索技能名称..." autocomplete="off">
+                        <input id="skillSearchInput" class="search-input" type="search" placeholder="搜索技能名称或赛季（如 S6）" autocomplete="off">
                     </label>
                 </div>
                 <div class="filter-block">
@@ -1094,7 +1094,7 @@
             return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh-CN'))[0]?.[0] || '';
         }
 
-        function buildSkillIndex() {
+        function buildSkillIndex(skillSeasons = {}) {
             const map = new Map();
 
             records.forEach(record => {
@@ -1104,6 +1104,7 @@
                     if (!map.has(skill.name)) {
                         map.set(skill.name, {
                             name: skill.name,
+                            season: skillSeasons[skill.name] || '',
                             type: '',
                             category: '',
                             cost: '',
@@ -1113,8 +1114,7 @@
                             iconExists: false,
                             variants: [],
                             users: [],
-                            userMap: new Map(),
-                            researchTasks: []
+                            userMap: new Map()
                         });
                     }
 
@@ -1134,16 +1134,6 @@
             });
 
             map.forEach(entry => {
-                records.forEach(record => {
-                    const tasks = record.research && Array.isArray(record.research.tasks) ? record.research.tasks : [];
-                    tasks.forEach(task => {
-                        const taskName = task && task.name ? task.name : '';
-                        if (taskName && normalize(taskName).includes(normalize(entry.name))) {
-                            entry.researchTasks.push({ record, taskName });
-                        }
-                    });
-                });
-
                 const variantSkills = entry.variants.map(item => item.skill);
                 entry.type = mostCommon(variantSkills.map(skill => skill.type)) || FALLBACK_TYPE;
                 entry.category = mostCommon(variantSkills.map(skill => skill.category));
@@ -1156,16 +1146,9 @@
                 entry.users = [...entry.userMap.values()]
                     .map(item => ({ ...item, primarySkill: item.skills[0] }))
                     .sort((a, b) => {
-                        const numberCompare = String(a.record.number || '').localeCompare(String(b.record.number || ''), 'zh-CN', { numeric: true });
+                        const numberCompare = Number(a.record.number) - Number(b.record.number);
                         return numberCompare || String(a.record.title || '').localeCompare(String(b.record.title || ''), 'zh-CN');
                     });
-                entry.searchText = normalize([
-                    entry.name,
-                    entry.type,
-                    entry.category,
-                    entry.description,
-                    ...entry.users.map(user => `${user.record.number}${user.record.title}${user.record.id}`)
-                ].join(' '));
                 delete entry.userMap;
             });
 
@@ -1236,7 +1219,9 @@
             }
 
             if (skillKeyword) {
-                candidateSkills = candidateSkills.filter(skill => normalize(skill.name).includes(skillKeyword));
+                const season = /^s\d+$/i.test(skillKeyword) ? skillKeyword.toUpperCase() : '';
+                candidateSkills = candidateSkills.filter(skill => season
+                    ? skill.season === season : normalize(skill.name).includes(skillKeyword));
             }
 
             filteredSkills = candidateSkills.filter(skill => {
@@ -1451,6 +1436,12 @@
                 `;
             });
 
+            if (!skill.researchTasks) {
+                const keyword = normalize(skill.name);
+                skill.researchTasks = records.flatMap(record => (record.research?.tasks || [])
+                    .filter(task => task?.name && normalize(task.name).includes(keyword))
+                    .map(task => ({ record, taskName: task.name })));
+            }
             const visibleTaskRows = skill.researchTasks.slice(0, 36);
 
             const hiddenLearnCount = grouped.size > 16 ? grouped.size - 16 : 0;
@@ -1571,7 +1562,7 @@
                     </div>
                     <div>
                         <div class="detail-header-row">
-                            <div class="detail-number">${escapeHtml(typeName(skill.type))}系技能</div>
+                            <div class="detail-number">${escapeHtml(typeName(skill.type))}系技能${skill.season ? ' · ' + escapeHtml(skill.season) : ''}</div>
                             <div class="detail-number">${skill.users.length} 只精灵可用</div>
                         </div>
                         <h2 class="detail-title">${escapeHtml(skill.name)}</h2>
@@ -1622,7 +1613,7 @@
                 if (!response.ok) throw new Error(`HTTP ${response.status}`);
                 const data = await response.json();
                 records = data.records || [];
-                buildSkillIndex();
+                buildSkillIndex(data.skillSeasons);
                 renderTypeFilters();
                 applyFilters();
 

@@ -99,7 +99,7 @@ function recordStarlight(record) {
     return Number.isFinite(value) ? value : 0;
 }
 
-function familyKey(record, canonicalRecordByNumber) {
+function familyEvolution(record, canonicalRecordByNumber) {
     const evolution = Array.isArray(record.evolution) && record.evolution.length
         ? record.evolution
         : [record.id];
@@ -108,7 +108,7 @@ function familyKey(record, canonicalRecordByNumber) {
         return (number && canonicalRecordByNumber.get(number))
             ? canonicalRecordByNumber.get(number).id
             : id;
-    })).join('|');
+    }));
 }
 
 function familyRepresentative(members, evolutionIds) {
@@ -152,16 +152,17 @@ function uniqueList(values) {
     return [...new Set(values.filter(Boolean))];
 }
 
-function buildCandidateFamilies(sourceRecords, canonicalRecordByNumber) {
+function buildCandidateFamilies(sourceRecords, canonicalRecordByNumber, mergeBranches = false) {
     const familyMap = new Map();
     sourceRecords.forEach(record => {
-        const key = familyKey(record, canonicalRecordByNumber);
+        const ids = familyEvolution(record, canonicalRecordByNumber);
+        // 分支进化的异色目标（如毛线虫）共用初始形态，刷取素材仍按原进化链计分。
+        const key = mergeBranches ? ids[0] : ids.join('|');
         if (!familyMap.has(key)) {
-            familyMap.set(key, {
-                key,
-                evolutionIds: key.split('|').filter(Boolean),
-                members: []
-            });
+            familyMap.set(key, { key, evolutionIds: ids, members: [] });
+        } else if (mergeBranches) {
+            const family = familyMap.get(key);
+            family.evolutionIds = uniqueList([...family.evolutionIds, ...ids]);
         }
         familyMap.get(key).members.push(record);
     });
@@ -182,6 +183,7 @@ function buildCandidateFamilies(sourceRecords, canonicalRecordByNumber) {
         return {
             id: family.key,
             key: family.key,
+            rootId: family.evolutionIds[0],
             number: representative.number,
             title,
             portrait: representative.portrait,
@@ -286,10 +288,10 @@ function buildModel(sourceRecords, csv, paths) {
   const records = [...canonical.values()];
   const numbers = new Set(parseCsv(csv).map(row => normalizeNumber(row['图鉴编号'])).filter(Boolean));
   if (!numbers.size) throw new Error('异色精灵名单暂不可用');
-  const targets = buildCandidateFamilies(records, canonical).filter(family => family.members.some(member => numbers.has(member.number)));
+  const targets = buildCandidateFamilies(records, canonical, true).filter(family => family.members.some(member => numbers.has(member.number)));
   const targetKeys = new Set(targets.map(target => target.key));
   const candidates = buildCandidateFamilies(records.filter(record => Number.isFinite(record.baseStarlightValue)
-    && hasUsableEggGroup(record) && paths.has(record['icon-fruit'])), canonical).filter(family => !targetKeys.has(family.key));
+    && hasUsableEggGroup(record) && paths.has(record['icon-fruit'])), canonical).filter(family => !targetKeys.has(family.rootId));
   const byAttribute = new Map();
   candidates.forEach(candidate => {
     if (!byAttribute.has(candidate.firstAttribute)) byAttribute.set(candidate.firstAttribute, []);

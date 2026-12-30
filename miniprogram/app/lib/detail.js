@@ -33,7 +33,7 @@ function getSkillCards(records, bundle, version) {
       unlock,
       description: valueOr(skill.description, '暂无描述。'),
       meta: [source, skill.cost && `耗能 ${skill.cost}`, skill.category,
-        skill.type && `${skill.type}系`, Number(skill.power) > 0 && `威力 ${skill.power}`].filter(Boolean).join(' · '),
+        skill.type && `${skill.type}系`, skill.power && skill.power !== '0' && `威力 ${skill.power}`].filter(Boolean).join(' · '),
     }
   })
 }
@@ -107,8 +107,16 @@ function createDetailPage(bundle) {
         shinyEgg: detail['icon-egg-rare'],
       }
       const imagePaths = Object.fromEntries(Object.entries(images).map(([key, file]) => [key, siteImage(file, catalogue.version)]))
+      const branches = items(detail.evolutionBranches)
+      this.evolutionBranches = (branches.length ? branches : [detail.evolution])
+        .map(ids => items(ids).map(stage => getCard(stage, catalogue)).filter(Boolean))
+        .filter(chain => chain.length)
+      const branchLabels = this.evolutionBranches.length > 1
+        ? this.evolutionBranches.map(chain => chain[chain.length - 1].title.replace(/^.+（(.+)）$/, '$1'))
+        : []
       const record = {
         ...card,
+        seasonLabel: card.seasons.join(' / '),
         images: imagePaths,
         hasEgg,
         groups: card.eggGroups.join(' / ') || '不可繁殖',
@@ -131,7 +139,8 @@ function createDetailPage(bundle) {
           { label: '蛋身高', value: range(eggSize.heightMin, eggSize.heightMax, 'm') },
           { label: '蛋体重', value: range(eggSize.weightMin, eggSize.weightMax, 'kg') },
         ] : [],
-        evolution: items(detail.evolution).map(stage => getCard(stage, catalogue)).filter(Boolean),
+        branchLabels,
+        evolution: this.evolutionBranches[0] || [],
         abilities: items(detail.abilities).map((ability, key) => ({
           key, name: valueOr(ability.name), description: valueOr(ability.description, '暂无描述。'),
         })),
@@ -140,6 +149,7 @@ function createDetailPage(bundle) {
       }
       this.setData({
         record,
+        branchIndex: 0,
         loading: false,
         portrait: imagePaths.portrait || card.thumb,
         itemKind,
@@ -148,6 +158,12 @@ function createDetailPage(bundle) {
       })
       wx.setNavigationBarTitle({ title: card.title })
       return true
+    },
+
+    selectBranch(event) {
+      const branchIndex = Number(event.currentTarget.dataset.index)
+      const evolution = this.evolutionBranches[branchIndex]
+      if (evolution) this.setData({ branchIndex, 'record.evolution': evolution })
     },
 
     openEvolution(event) {

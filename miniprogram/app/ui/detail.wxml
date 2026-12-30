@@ -7,7 +7,7 @@
         <text wx:else class="muted">暂无立绘</text>
       </view>
       <view class="profile-copy">
-        <text class="profile-number">No. {{record.number}}</text>
+        <text class="profile-number">No. {{record.number}}{{record.seasonLabel ? ' · ' + record.seasonLabel : ''}}</text>
         <text class="profile-title">{{record.title}}</text>
         <view wx:if="{{tab === 'overview'}}" class="profile-badges">
           <view class="badge-row">
@@ -87,6 +87,11 @@
 
       <view class="panel section">
         <text class="section-title">进化链</text>
+        <view wx:if="{{record.branchLabels.length}}" class="choices">
+          <button wx:for="{{record.branchLabels}}" wx:key="*this" data-index="{{index}}"
+            class="button {{branchIndex === index ? 'button-selected' : ''}}" hover-class="pressed"
+            bindtap="selectBranch">{{item}}</button>
+        </view>
         <scroll-view wx:if="{{record.evolution.length > 1}}" scroll-x="{{true}}" class="evolution-scroll">
           <view class="evolution">
             <block wx:for="{{record.evolution}}" wx:for-item="stage" wx:key="id">

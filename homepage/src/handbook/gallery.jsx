@@ -33,7 +33,7 @@ function GalleryControls({ groups, filters, setFilters }) {
       <div className="dex-filter-row">
         <div className="dex-search">
           <Input className="dex-search-input" material="paperMuted" size="large" type="search" aria-label="搜索精灵"
-            title="可搜索编号、名称、属性、蛋组和分布" autoComplete="off" placeholder="搜索编号、名称或分布"
+            title="可搜索编号、名称、属性、蛋组、分布或赛季（如 S6）" autoComplete="off" placeholder="搜索编号、名称、分布或赛季"
             value={filters.query}
             onChange={event => setFilters({ ...filters, query: event.target.value })} />
           <ButtonNormal material="stone" onClick={() => setFilters(emptyFilters)} disabled={!filtered}>清空</ButtonNormal>

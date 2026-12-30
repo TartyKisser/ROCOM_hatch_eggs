@@ -20,8 +20,6 @@ function buildSkills(records) {
       if (!entry.users.has(record.id)) entry.users.set(record.id, { record, skill })
     }
   }
-  const research = records.flatMap(record => (record.research?.tasks || []).filter(task => task?.name)
-    .map(task => ({ record, name: task.name, search: normalize(task.name) })))
   for (const entry of skills.values()) {
     const variants = entry.variants.map(item => item.skill)
     entry.type = mostCommon(variants.map(skill => skill.type)) || '无系别'
@@ -30,12 +28,21 @@ function buildSkills(records) {
     entry.power = mostCommon(variants.map(skill => skill.power))
     entry.description = variants.map(skill => skill.description || '').sort((a, b) => b.length - a.length)[0]
     entry.icon = variants.find(skill => skill.iconExists && skill.icon)?.icon || variants.find(skill => skill.icon)?.icon
-    entry.users = [...entry.users.values()].sort((a, b) => a.record.number.localeCompare(b.record.number, 'zh-CN', { numeric: true })
+    entry.users = [...entry.users.values()].sort((a, b) => Number(a.record.number) - Number(b.record.number)
       || a.record.title.localeCompare(b.record.title, 'zh-CN'))
-    const name = normalize(entry.name)
-    entry.research = research.filter(task => task.search.includes(name))
   }
   return skills
+}
+
+function researchFor(records, skillName) {
+  const name = normalize(skillName)
+  const matches = []
+  for (const record of records) {
+    for (const task of record.research?.tasks || []) {
+      if (task?.name && normalize(task.name).includes(name)) matches.push({ record, name: task.name })
+    }
+  }
+  return matches
 }
 
 function compareSkills(a, b) {
@@ -56,4 +63,4 @@ function acquisition(entry) {
     || String(a.unlock).localeCompare(String(b.unlock), 'zh-CN', { numeric: true }))
 }
 
-module.exports = { typeNames, buildSkills, compareSkills, acquisition }
+module.exports = { typeNames, buildSkills, compareSkills, acquisition, researchFor }

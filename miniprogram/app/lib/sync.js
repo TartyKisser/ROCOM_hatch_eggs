@@ -33,13 +33,13 @@ function cachePath(slot) {
 
 async function readCatalogue(fs, filename) {
   const { data } = await call(fs, 'readFile', { filePath: filename, encoding: 'utf8' })
-  const { records } = JSON.parse(data)
+  const { records, skillSeasons } = JSON.parse(data)
   if (!Array.isArray(records) || !records.length || records.some(record => !record
     || typeof record.id !== 'string' || !record.id || typeof record.number !== 'string' || typeof record.title !== 'string')) {
     throw new Error('图鉴格式无效')
   }
   if (new Set(records.map(record => record.id)).size !== records.length) throw new Error('图鉴编号重复')
-  return records
+  return { records, skillSeasons }
 }
 
 function download() {
@@ -92,9 +92,9 @@ async function checkHandbook() {
 
   const incoming = await download()
   try {
-    const records = await readCatalogue(fs, incoming.file)
+    const data = await readCatalogue(fs, incoming.file)
     const receivedVersion = incoming.version || version
-    setOnlineCatalogue(records, receivedVersion)
+    setOnlineCatalogue(data, receivedVersion)
     await saveCatalogue(fs, incoming.file, receivedVersion, cached).catch(() => {})
   } finally {
     await call(fs, 'unlink', { filePath: incoming.file }).catch(() => {})
@@ -106,8 +106,10 @@ async function restoreCache() {
   const cached = savedCache()
   if (cached) {
     try {
-      const records = await readCatalogue(wx.getFileSystemManager(), cachePath(cached.slot))
-      setOnlineCatalogue(records, cached.version)
+      const data = await readCatalogue(wx.getFileSystemManager(), cachePath(cached.slot))
+      // A pre-season-search cache would hide the newer bundled pets on offline launch.
+      if (!data.skillSeasons && data.records.length < getCatalogue(false).index.length) return false
+      setOnlineCatalogue(data, cached.version)
     } catch (_) {
       // The bundled catalogue remains available if the file is missing or incomplete.
     }

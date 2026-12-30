@@ -8,7 +8,7 @@
 <view class="shell tool">
   <block wx:if="{{!detail}}">
     <view class="panel tool-section">
-      <view class="field-row"><input placeholder="搜索技能名称" value="{{query}}" bindinput="onSearch" /><button class="button" bindtap="clear">清空</button></view>
+      <view class="field-row"><input placeholder="搜索技能名称或赛季（如 S6）" value="{{query}}" bindinput="onSearch" /><button class="button" bindtap="clear">清空</button></view>
       <input placeholder="输入精灵名称或编号筛选" value="{{petQuery}}" bindinput="searchPet" />
       <view wx:if="{{suggestions.length}}" class="pet-suggestions">
         <view wx:for="{{suggestions}}" wx:key="id" class="tool-row" data-id="{{item.id}}" bindtap="selectPet">
@@ -31,7 +31,7 @@
   <block wx:else>
     <view class="panel tool-section">
       <view class="tool-heading"><text class="tool-title">{{detail.name}}</text><button class="button" bindtap="closeSkill">技能列表</button></view>
-      <view class="tool-row"><image wx:if="{{detail.icon}}" class="tool-icon" src="{{detail.icon}}" mode="aspectFit" /><text class="tool-meta">{{detail.type}} · {{detail.meta}}</text></view>
+      <view class="tool-row"><image wx:if="{{detail.icon}}" class="tool-icon" src="{{detail.icon}}" mode="aspectFit" /><text class="tool-meta">{{detail.type}} · {{detail.meta}}{{detail.season ? ' · ' + detail.season : ''}}</text></view>
       <text class="tool-prose">{{detail.description || '暂无描述。'}}</text>
     </view>
     <view class="panel tool-section">

@@ -15,7 +15,7 @@ PROJECT = Path(__file__).resolve().parents[1]
 APP = PROJECT / 'app'
 SITE = PROJECT.parent
 PACKAGE_LIMIT = 1_500_000
-# Keep the existing twelve detail entry points for the current catalogue.
+# Add another detail package as the catalogue grows.
 RECORDS_PER_PACKAGE = 56
 TOTAL_LIMIT = 20_000_000
 TYPES = '普通 草 火 水 光 地 冰 龙 电 毒 虫 武 翼 萌 幽 恶 机械 幻'.split()
@@ -49,10 +49,13 @@ def export_records(records):
         card = {
             'id': record['id'], 'number': record['number'], 'title': record['title'],
             'attributes': record['attributes'], 'eggGroups': groups, 'rare': bool(record['rare']),
+            'seasons': record.get('seasons', []),
             'search': record['searchText'], 'distribution': record['distribution'],
             'thumb': existing_image(thumb),
         }
         detail = {field: record.get(field) for field in DETAIL_FIELDS}
+        if record.get('evolutionBranches'):
+            detail['evolutionBranches'] = record['evolutionBranches']
         if record.get('hasEgg') is False:
             detail['hasEgg'] = False
         detail['images'] = {
@@ -87,6 +90,7 @@ def pack_catalogue_record(card):
     search_text = f'{number}{title}{attribute_text}{distribution or ""}'
     defaults = {
         'id': f'{number}-{title}',
+        'seasons': [],
         'search': ''.join(search_text.split()).lower(),
         'thumb': f"sprite_imgs/portrait-small/{card['id']}-portrait.png",
     }
