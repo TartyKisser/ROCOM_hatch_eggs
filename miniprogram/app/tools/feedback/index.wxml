@@ -1,0 +1,21 @@
+<view class="shell tool">
+  <view class="panel tool-section feedback">
+    <text class="tool-subtitle">反馈类型</text>
+    <view class="feedback-types">
+      <button wx:for="{{types}}" wx:key="*this" class="button {{item === type ? 'button-selected' : ''}}"
+        data-type="{{item}}" disabled="{{sending}}" aria-pressed="{{item === type}}" hover-class="pressed" bindtap="selectType">{{item}}</button>
+    </view>
+    <view class="tool-heading">
+      <text class="tool-subtitle">反馈内容</text>
+      <text class="tool-note">{{message.length}} / 1600</text>
+    </view>
+    <textarea class="feedback-message" aria-label="反馈内容" value="{{message}}" bindinput="inputMessage"
+      maxlength="1600" disabled="{{sending}}" disable-default-padding cursor-spacing="24"
+      placeholder="写下你遇到的问题或想法" placeholder-class="feedback-placeholder" />
+    <view class="feedback-actions">
+      <text class="tool-note {{error ? 'tool-error' : ''}}">{{status}}</text>
+      <button class="button button-selected" hover-class="pressed" disabled="{{sending || !canSend}}"
+        bindtap="submit">{{sending ? '发送中…' : '发送'}}</button>
+    </view>
+  </view>
+</view>

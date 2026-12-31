@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Check } from '@rocokingdom-ui/icons'
 import {
-  Button, ButtonNormal, Divider, Input, Layout, LayoutContent, LayoutFooter,
+  Button, ButtonNormal, Divider, Layout, LayoutContent, LayoutFooter,
   Modal, Panel, RadioGroup, RadioItem, RocoTheme, Space, Stack,
   Tab, TabList, TabPanel, Tabs, Textarea,
 } from 'rocokingdom-ui'
@@ -47,50 +47,65 @@ const rewardImageConfig = {
 }
 
 const feedbackTypes = ['改进建议', '问题反馈', '想要功能']
-const feedbackEmail = 'tartykisser1022@gmail.com'
 
 function Feedback() {
   const [type, setType] = useState(feedbackTypes[0])
+  const [message, setMessage] = useState('')
+  const [sending, setSending] = useState(false)
   const [status, setStatus] = useState('')
 
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault()
-    const data = new FormData(event.currentTarget)
-    const message = String(data.get('message') || '').trim()
-    const contact = String(data.get('contact') || '').trim()
-    if (message.length < 5) {
-      setStatus('请至少填写 5 个字。')
-      event.currentTarget.elements.message.focus()
-      return
+    if (sending || !message.trim()) return
+    setSending(true)
+    setStatus('')
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), 15000)
+    try {
+      const response = await fetch('./feedback.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ source: 'website', type, message: message.trim() }),
+        signal: controller.signal,
+      })
+      if (response.status === 429) {
+        setStatus('发送频繁，请稍后再试。')
+        return
+      }
+      if (!response.ok || (await response.json()).ok !== true) throw new Error()
+      setMessage('')
+      setStatus('发送成功，感谢你的反馈！')
+    } catch {
+      setStatus('暂时无法发送，请稍后重试。')
+    } finally {
+      clearTimeout(timer)
+      setSending(false)
     }
-    const subject = `洛克王国世界工具站反馈 - ${type}`
-    const body = [`反馈类型：${type}`, '', message, '', `联系方式：${contact || '未填写'}`, `页面：${location.href}`].join('\n')
-    window.location.href = `mailto:${feedbackEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
-    setStatus('请在邮箱应用中发送邮件。')
   }
 
   return (
-    <Modal title="反馈建议" description="通过邮箱发送反馈，也可以联系 QQ 2038241768。"
-      width={500} panelClassName="home-dialog" onOpenChange={() => setStatus('')}
+    <Modal title="反馈建议" width={500} panelClassName="home-dialog" onOpenChange={() => setStatus('')}
       trigger={<ButtonNormal className="header-feedback" variant="text" material="paperSoft">反馈建议</ButtonNormal>}>
       <form onSubmit={submit} className="feedback-form">
-        <RadioGroup aria-label="反馈类型" value={type} onValueChange={setType} size="small"
-          activeMaterial="primary" inactiveMaterial="paperMuted" className="feedback-types">
-          {feedbackTypes.map(label => <RadioItem key={label} value={label}>{label}</RadioItem>)}
-        </RadioGroup>
         <div className="feedback-field">
-          <label htmlFor="feedback-message">反馈内容</label>
-          <Textarea id="feedback-message" material="paperMuted" rows={4} name="message" required
-            maxLength={1600} placeholder="描述问题或你想看到的功能" />
+          <span id="feedback-type">反馈类型</span>
+          <RadioGroup aria-labelledby="feedback-type" value={type} disabled={sending} size="middle"
+            onValueChange={value => { setType(value); setStatus('') }}
+            activeMaterial="primary" inactiveMaterial="paperMuted" className="feedback-types">
+            {feedbackTypes.map(label => <RadioItem key={label} value={label}>{label}</RadioItem>)}
+          </RadioGroup>
         </div>
         <div className="feedback-field">
-          <label htmlFor="feedback-contact">联系方式（可选）</label>
-          <Input id="feedback-contact" material="paperMuted" size="large" name="contact" maxLength={120}
-            placeholder="QQ、邮箱或 B 站昵称" />
+          <label htmlFor="feedback-message">反馈内容</label>
+          <Textarea id="feedback-message" material="paperMuted" rows={5} required showCount resize="vertical"
+            maxLength={1600} placeholder="写下你遇到的问题或想法" disabled={sending} value={message}
+            onChange={event => { setMessage(event.target.value); setStatus('') }} />
         </div>
         <div className="feedback-actions">
           <p role="status">{status}</p>
-          <Button type="submit" material="primary">写邮件反馈</Button>
+          <Button type="submit" material="primary" size="large" disabled={sending || !message.trim()}>
+            {sending ? '发送中…' : '发送'}
+          </Button>
         </div>
       </form>
     </Modal>

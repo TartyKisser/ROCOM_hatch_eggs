@@ -25,7 +25,8 @@
         "garden/index",
         "adventure/index",
         "map/index",
-        "merchant-reminders/index"
+        "merchant-reminders/index",
+        "feedback/index"
       ]
     },
     {

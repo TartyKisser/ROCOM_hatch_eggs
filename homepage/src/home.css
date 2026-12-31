@@ -350,18 +350,20 @@ a:focus-visible, button:focus-visible {
 .home-dialog .rk-modal-description { color: var(--muted); font-size: 14px; }
 
 .feedback-form, .feedback-field { display: grid; gap: 15px; }
-.feedback-field { gap: 7px; }
-.feedback-field > label { font-size: 13px; }
-.feedback-field .rk-input, .feedback-field .rk-textarea { width: 100%; min-width: 0; }
-.feedback-field .rk-input:focus-within, .feedback-field .rk-textarea:focus-within {
+.feedback-field { gap: 8px; font-size: 14px; min-width: 0; }
+.feedback-field .rk-textarea { width: 100%; min-width: 0; }
+.feedback-field textarea { font-size: 16px; line-height: 1.6; }
+.feedback-field .rk-textarea:focus-within {
   outline: 2px solid #9a661e;
   outline-offset: 3px;
   border-radius: 12px;
 }
 
-.feedback-types { flex-wrap: wrap; gap: 7px; }
+.feedback-form .feedback-types { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.feedback-types [role="radio"] { min-width: 0; min-height: 36px; padding-inline: 4px; white-space: nowrap; }
 .feedback-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.feedback-actions p { color: #6d5135; font-size: 12px; }
+.feedback-actions p { color: #6d5135; font-size: 13px; }
+.feedback-actions button { flex: 0 0 auto; min-width: 96px; min-height: 40px; }
 .support-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; text-align: center; }
 .support-grid figure { display: grid; justify-items: center; gap: 8px; padding: 9px; border-radius: 10px; background: #fffdf8; color: var(--ink); }
 .support-grid img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }

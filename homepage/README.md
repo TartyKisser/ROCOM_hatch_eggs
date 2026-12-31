@@ -22,6 +22,25 @@ npm run build
 
 通过 GitHub 发布时，把本次构建对应的 HTML 入口和 `home-ui/` 放在同一次提交中。重建时保留 `homepage/` 源码、锁文件和上述共享模块。
 
+### 反馈建议
+
+先把首页产物、`feedback.php` 和 `server/feedback.php` 一起同步到网站，再上传小程序。网站和小程序都向 `/feedback.php` 提交来源、类型与正文。邮件标题和正文均标明来源。发送失败时，表单会保留原文。
+
+接口使用 PHP 8.1 及以上版本、PDO SQLite 和现有 WordPress 的 WP Mail SMTP 插件。请保留该安装及其数据库，插件需启用 SMTP 认证和 TLS 或 SSL 加密。更换发件账号时在插件内更新即可。
+
+迁移服务器时，在站点目录外创建 `/etc/rocom/feedback.json`，也可以通过环境变量 `ROCOM_FEEDBACK_CONFIG` 指定其他私有路径。将下方示例替换成实际值，确保 PHP 用户可以读取配置和 `wp-load.php`。
+
+```json
+{
+  "recipient": "inbox@example.invalid",
+  "wordpressDir": "/path/to/wordpress"
+}
+```
+
+给 PHP 用户单独创建可写目录 `/var/lib/rocom-feedback`。同一 IP 在 10 分钟内最多尝试 5 次，全站最多 100 次。下次提交时会清理过期的限流记录。返回 429 表示触发限流，503 表示服务暂不可用，可在 PHP 错误日志中搜索 `Feedback unavailable` 定位失败环节。
+
+在仓库根目录执行 `php homepage/tests/feedback.test.php` 可用模拟发件服务检查来源、收件人限制、异常处理和限流。测试不会发送邮件。
+
 ### 更新世界地图
 
 在 A100 的仓库根目录使用 Python 3 和带 `libwebp` 编码器的 FFmpeg 更新资料。使用 `fonttools[woff]` 生成地图字体子集，再单独构建地图页面。

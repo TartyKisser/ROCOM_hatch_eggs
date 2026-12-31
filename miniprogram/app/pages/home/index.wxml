@@ -81,7 +81,10 @@
   </view>
 
   <view class="panel tool-section">
-    <text class="tool-title">工具导航</text>
+    <view class="tool-heading">
+      <text class="tool-title">工具导航</text>
+      <button class="button garden-control" hover-class="pressed" data-url="/tools/feedback/index" bindtap="openTool">反馈建议</button>
+    </view>
     <view class="tool-grid">
       <view wx:for="{{tools}}" wx:key="id" class="tool-tile tool-tile-{{item.group}}" aria-role="button" hover-class="pressed" data-url="{{item.url}}" bindtap="openTool">
         <image src="{{item.image}}" mode="aspectFit" />
