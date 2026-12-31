@@ -1,32 +1,38 @@
-<view wx:if="{{fields.length}}" class="filter-controls" style="grid-template-columns: repeat({{fields.length}}, minmax(0, 1fr))">
-  <button wx:for="{{fields}}" wx:for-item="field" wx:key="key"
-    class="button filter-control {{field.index > 0 || openIndex === index ? 'filter-active' : ''}}"
+<template name="filter-trigger">
+  <button class="button filter-control {{field.index > 0 || expanded ? 'filter-active' : ''}}"
     disabled="{{disabled || field.options.length < 2}}" hover-class="pressed"
-    aria-label="{{field.label}} {{field.options[field.index].label}}" aria-expanded="{{openIndex === index && !disabled}}"
-    data-index="{{index}}" bindtap="toggleField">
+    aria-label="{{field.label}} {{field.options[field.index].label}}" aria-expanded="{{expanded && !disabled}}"
+    data-index="{{index}}" data-menu="{{menu}}" bindtap="toggleField">
     <text class="filter-label">{{field.label}}</text>
     <view class="filter-value">
       <image wx:if="{{field.options[field.index].icon}}" class="filter-icon" src="{{field.options[field.index].icon}}" mode="aspectFit" />
       <text class="filter-value-label">{{field.options[field.index].label || '—'}}</text>
     </view>
-    <view wx:if="{{field.options.length > 1}}" class="filter-arrow {{openIndex === index ? 'filter-arrow-up' : ''}}" />
+    <view wx:if="{{field.options.length > 1}}" class="filter-arrow {{expanded ? 'filter-arrow-up' : ''}}" />
   </button>
+</template>
+
+<template name="filter-menu">
+  <view wx:if="{{field.options.length > 1}}" class="filter-grid"
+    style="grid-template-columns: repeat({{field.columns || 5}}, minmax(0, 1fr))">
+    <button wx:for="{{field.options}}" wx:key="label"
+      class="button filter-choice {{field.index === index ? 'button-selected' : ''}}"
+      hover-class="pressed" aria-pressed="{{field.index === index}}" data-index="{{index}}" bindtap="selectOption">
+      <image wx:if="{{item.icon}}" class="filter-icon" src="{{item.icon}}" mode="aspectFit" />
+      <text>{{item.label}}</text>
+    </button>
+  </view>
+</template>
+
+<view wx:if="{{fields.length}}" class="filter-controls" style="grid-template-columns: repeat({{fields.length}}, minmax(0, 1fr))">
+  <block wx:for="{{fields}}" wx:for-item="field" wx:key="key">
+    <template is="filter-trigger" data="{{field, index, disabled, menu: 'main', expanded: !subOpen && openIndex === index}}" />
+  </block>
 </view>
-<view wx:if="{{openIndex >= 0 && fields[openIndex].options.length > 1 && !disabled}}" class="filter-grid"
-  style="grid-template-columns: repeat({{fields[openIndex].columns || 5}}, minmax(0, 1fr))">
-  <button wx:for="{{fields[openIndex].options}}" wx:key="label"
-    class="button filter-choice {{fields[openIndex].index === index ? 'button-selected' : ''}}"
-    hover-class="pressed" aria-pressed="{{fields[openIndex].index === index}}" data-index="{{index}}" bindtap="selectOption">
-    <image wx:if="{{item.icon}}" class="filter-icon" src="{{item.icon}}" mode="aspectFit" />
-    <text>{{item.label}}</text>
-  </button>
-</view>
-<block wx:for="{{fields}}" wx:for-item="field" wx:for-index="fieldIndex" wx:key="key">
-  <view wx:if="{{field.subfilter && !disabled && (openIndex < 0 || openIndex === fieldIndex)}}" class="filter-subgroup">
-    <text class="filter-subtitle">{{field.subfilter.label}}</text>
-    <button wx:for="{{field.subfilter.options}}" wx:key="value"
-      class="button filter-choice {{index < 2 ? 'filter-wide' : ''}} {{field.value === item.value ? 'button-selected' : ''}}"
-      hover-class="pressed" aria-pressed="{{field.value === item.value}}" aria-label="{{field.subfilter.label}} {{item.label}}"
-      data-field-index="{{fieldIndex}}" data-index="{{index}}" bindtap="selectSuboption">{{item.label}}</button>
+<block wx:for="{{fields}}" wx:for-item="field" wx:key="key">
+  <view wx:if="{{field.subfilter && !disabled && (openIndex < 0 || (subOpen && openIndex === index))}}" class="filter-subgroup">
+    <template is="filter-trigger" data="{{field: field.subfilter, index, disabled, menu: 'sub', expanded: subOpen && openIndex === index}}" />
   </view>
 </block>
+<template wx:if="{{openIndex >= 0 && !disabled}}" is="filter-menu"
+  data="{{field: subOpen ? fields[openIndex].subfilter : fields[openIndex]}}" />

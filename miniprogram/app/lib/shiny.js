@@ -30,7 +30,10 @@ function rareField(value = '', pair = false) {
   return {
     key: 'rare', label: pair ? '外观' : '异色', value, columns: 3, options,
     index: options.findIndex(option => option.value === parent),
-    subfilter: parent === 'yes' ? { label: '获取赛季', options: periodChoices, value } : null,
+    subfilter: parent === 'yes' ? {
+      label: '获取赛季', value, columns: 4, options: periodChoices,
+      index: periodChoices.findIndex(option => option.value === value),
+    } : null,
   }
 }
 

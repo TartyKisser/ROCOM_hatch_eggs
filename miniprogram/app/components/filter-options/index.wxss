@@ -22,19 +22,7 @@
 .filter-arrow { flex: none; width: 8rpx; height: 8rpx; margin: -4rpx 3rpx 0 0; border: solid #9a7645; border-width: 0 1px 1px 0; transform: rotate(45deg); }
 .filter-arrow-up { margin-top: 4rpx; transform: rotate(225deg); }
 .filter-grid { display: grid; gap: 7rpx; margin-top: 10rpx; max-height: max(185px, 350rpx); overflow-y: auto; }
-.filter-subgroup {
-  display: grid;
-  align-items: center;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 7rpx;
-  margin: 10rpx 0 0 8rpx;
-  padding: 10rpx 12rpx;
-  background: #f8f0e1;
-  border-left: 5rpx solid #dfa842;
-  border-radius: 10rpx;
-}
-.filter-subtitle, .filter-wide { grid-column: span 2; }
-.filter-subtitle { text-align: center; font-size: max(12px, 23rpx); color: #79603c; }
+.filter-subgroup { margin-top: 8rpx; }
 .filter-choice.button {
   width: 100%;
   min-height: max(34px, 56rpx);

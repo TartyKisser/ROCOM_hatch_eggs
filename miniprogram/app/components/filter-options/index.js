@@ -4,32 +4,31 @@ Component({
     disabled: Boolean,
     fields: { type: Array, value: [] },
   },
-  data: { openIndex: -1 },
+  data: { openIndex: -1, subOpen: false },
   methods: {
-    toggleField({ currentTarget: { dataset: { index } } }) {
+    toggleField({ currentTarget: { dataset: { index, menu } } }) {
+      const subOpen = menu === 'sub'
       const field = this.data.fields[index]
-      if (this.data.disabled || !field || field.options.length < 2) return
-      this.setData({ openIndex: index === this.data.openIndex ? -1 : index })
+      const target = subOpen ? field?.subfilter : field
+      if (this.data.disabled || !target || target.options.length < 2) return
+      if (index === this.data.openIndex && subOpen === this.data.subOpen) return this.close()
+      this.setData({ openIndex: index, subOpen })
     },
 
     selectOption({ currentTarget: { dataset: { index } } }) {
-      const field = this.data.fields[this.data.openIndex]
-      const option = field?.options[index]
+      const { fields, openIndex, subOpen } = this.data
+      const field = fields[openIndex]
+      const menu = subOpen ? field?.subfilter : field
+      const option = menu?.options[index]
       if (this.data.disabled || !option) return
       this.close()
-      if (field.index !== index) this.triggerEvent('change', { key: field.key, index, value: option.value ?? index })
-    },
-
-    selectSuboption({ currentTarget: { dataset: { fieldIndex, index } } }) {
-      const field = this.data.fields[fieldIndex]
-      const option = field?.subfilter?.options[index]
-      if (this.data.disabled || !option) return
-      this.close()
-      if (field.value !== option.value) this.triggerEvent('change', { key: field.key, index: field.index, value: option.value })
+      if (menu.index !== index) {
+        this.triggerEvent('change', { key: field.key, index: subOpen ? field.index : index, value: option.value ?? index })
+      }
     },
 
     close() {
-      if (this.data.openIndex >= 0) this.setData({ openIndex: -1 })
+      if (this.data.openIndex >= 0) this.setData({ openIndex: -1, subOpen: false })
     },
   },
 })
