@@ -1,1 +1,7 @@
-{"navigationBarTitleText":"精灵配对","onReachBottomDistance":160}
+{
+  "navigationBarTitleText": "精灵配对",
+  "onReachBottomDistance": 160,
+  "usingComponents": {
+    "filter-options": "../../components/filter-options/index"
+  }
+}

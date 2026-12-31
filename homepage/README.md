@@ -16,7 +16,9 @@ npm run build
 
 技能图鉴、孵蛋预测、精灵配对、小窝排布、家园查询、异色推荐及世界地图的源文件也在本目录。执行 `npm run build:tools` 会为这七个页面生成带 RocoKingdom UI 控件的 HTML 和共用样式，发布到各自原来的路径。
 
-通过 GitHub 发布时，把本次构建对应的 HTML 入口和 `home-ui/` 放在同一次提交中。保存 `homepage/` 源码与锁文件即可在 A100 上重建。
+精灵图鉴和精灵配对与小程序共用 `../miniprogram/app/lib/shiny.js`。更新异色赛季或常驻家族后，在本目录执行 `node --test tests/shiny.test.mjs`，然后执行 `npm run build:handbook` 和 `npm run build:pair`。单独搜索 `S6` 时，图鉴按精灵赛季查询。选择异色栏的 `S6` 或搜索 `S6异色` 时，两端都按异色获取赛季查询，排除常驻异色。配对页只列出有可用蛋组的精灵。
+
+通过 GitHub 发布时，把本次构建对应的 HTML 入口和 `home-ui/` 放在同一次提交中。重建时保留 `homepage/` 源码、锁文件和上述共享模块。
 
 ### 更新世界地图
 

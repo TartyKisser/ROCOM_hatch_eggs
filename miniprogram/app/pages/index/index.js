@@ -1,14 +1,14 @@
 const { typeOptions, filterCards, getCard, getCatalogue } = require('../../lib/catalog')
 const { syncHandbook } = require('../../lib/sync')
 const { uiImages } = require('../../lib/site')
+const { rareField } = require('../../lib/shiny')
 
 const PAGE_SIZE = 24
 const BACK_TO_TOP_OFFSET = 320
 const emptyFilters = { query: '', attribute: '', eggGroup: '', rare: '' }
-const filterLabels = { attribute: '系别', eggGroup: '蛋组', rare: '异色' }
 const allChoice = { label: '全部', value: '' }
 const typeChoices = [allChoice, ...typeOptions.map(type => ({ ...type, value: type.label }))]
-const rareChoices = [allChoice, { label: '有异色', value: 'yes' }, { label: '无异色', value: 'no' }]
+const rareFilter = rareField()
 
 Page({
   data: {
@@ -68,20 +68,19 @@ Page({
     this.matchingCards = filterCards(filters, this.catalogue)
       .sort((a, b) => direction * (Number(a.number) - Number(b.number)))
     const cards = this.matchingCards.slice(0, limit).map(card => this.withThumbnail(card))
-    const filterChoices = {
-      attribute: typeChoices,
-      eggGroup: [allChoice, ...eggGroups.map(label => ({ label, value: label }))],
-      rare: rareChoices,
-    }
+    const fields = [
+      { key: 'attribute', label: '系别', options: typeChoices },
+      { key: 'eggGroup', label: '蛋组', options: [allChoice, ...eggGroups.map(label => ({ label, value: label }))] },
+      rareFilter,
+    ]
     this.setData({
       filters,
       order,
       cards,
       count: index.length,
-      filterControls: Object.entries(filterLabels).map(([key, label]) => {
-        const options = filterChoices[key]
-        return { key, label, options, index: Math.max(0, options.findIndex(option => option.value === filters[key])) }
-      }),
+      filterControls: fields.map(field => ({
+        ...field, index: Math.max(0, field.options.findIndex(option => option.value === filters[field.key])),
+      })),
       matching: this.matchingCards.length,
       isFiltered: Object.values(filters).some(Boolean),
     })

@@ -33,8 +33,8 @@
   </view>
   <view class="panel tool-section">
     <view class="tool-heading"><text class="tool-title">候选精灵</text><text class="tag">{{count}} 只</text></view>
-    <view class="field-row"><input placeholder="搜索精灵名称、编号或蛋组" value="{{query}}" bindinput="query" /><button class="button" bindtap="clearSearch">清空</button></view>
-    <view class="tool-actions"><button wx:for="{{rareChoices}}" wx:key="key" class="button {{rarity === item.key ? 'button-selected' : ''}}" data-key="{{item.key}}" bindtap="filterRare">{{item.title}}</button></view>
+    <view class="field-row"><input placeholder="名称、编号、蛋组或 S6异色" value="{{query}}" bindinput="query" confirm-type="search" /><button class="button" bindtap="clearSearch">清空</button></view>
+    <filter-options id="pair-filters" fields="{{[rareFilter]}}" bind:change="filterRare" />
     <text wx:if="{{loading}}" class="tool-note">正在读取可繁殖精灵…</text>
     <view wx:elif="{{error}}" class="tool-actions"><text class="tool-note tool-error">{{error}}</text><button class="button" bindtap="load">重试</button></view>
     <text wx:elif="{{!rows.length}}" class="tool-note">没有符合条件的精灵</text>

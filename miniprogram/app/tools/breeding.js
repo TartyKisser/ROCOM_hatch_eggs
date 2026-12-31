@@ -1,12 +1,13 @@
 const { normalize, smallPortrait } = require('../lib/tool-data')
 const { siteImage } = require('../lib/site')
+const { isEggGroup } = require('../lib/shiny')
 
 function breeders(records) {
   return records.flatMap(record => {
-    const eggGroups = (record.eggGroups || []).filter(group => group && String(group).toLowerCase() !== 'null')
+    const eggGroups = (record.eggGroups || []).filter(isEggGroup)
     if (!eggGroups.length) return []
     const normal = {
-      id: record.id, baseId: record.id, number: record.number, title: record.title, eggGroups,
+      id: record.id, baseId: record.id, number: record.number, title: record.title, eggGroups, seasons: record.seasons || [],
       eggLabel: eggGroups.join(' / '), image: smallPortrait(record.portrait), fallback: siteImage(record.portrait), rare: false,
       search: normalize(`${record.number}${record.title}${record.id}${eggGroups.join('')}`),
     }

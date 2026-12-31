@@ -5,6 +5,7 @@
   "scripts": {
     "build": "node build.mjs",
     "build:handbook": "node build.mjs handbook.html",
+    "build:pair": "node build.mjs pair.html",
     "build:tools": "node build.mjs tools",
     "build:map": "node build.mjs map.html"
   },

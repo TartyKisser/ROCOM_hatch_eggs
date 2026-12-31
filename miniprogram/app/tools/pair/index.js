@@ -1,4 +1,5 @@
-const { handbookRecords, normalize, appendRows } = require('../../lib/tool-data')
+const { handbookRecords, appendRows } = require('../../lib/tool-data')
+const { createPetFilter, rareField } = require('../../lib/shiny')
 const { breeders, sharesGroup } = require('../breeding')
 const { buildPairMap } = require('./layout')
 
@@ -11,8 +12,8 @@ function place(point, scale, top) {
 
 Page({
   data: {
-    loading: true, error: '', query: '', rarity: '', selected: [], focusText: '',
-    rareChoices: [{ key: '', title: '全部' }, { key: 'no', title: '普通' }, { key: 'yes', title: '异色' }],
+    loading: true, error: '', query: '', selected: [], focusText: '',
+    rareFilter: rareField({ pair: true }),
     regions: [], markers: [], mapHeight: 0, pairs: 0, rows: [], count: 0, more: false,
   },
 
@@ -34,11 +35,11 @@ Page({
 
   filter() {
     if (!this.candidates) return
-    const term = normalize(this.data.query)
+    const { query, rareFilter } = this.data
+    const matches = createPetFilter(query, rareFilter.options[rareFilter.index].value, { pair: true })
     const selected = this.selection.filter(sprite => this.focus.has(sprite.slotId))
-    const rarity = this.data.rarity
-    this.filtered = this.candidates.filter(candidate => (!term || candidate.search.includes(term))
-      && (!rarity || candidate.rare === (rarity === 'yes')) && selected.every(sprite => sharesGroup(sprite, candidate)))
+    this.filtered = this.candidates.filter(candidate => matches(candidate, candidate.search)
+      && selected.every(sprite => sharesGroup(sprite, candidate)))
     const rows = this.candidateRows(0)
     this.setData({ rows, count: this.filtered.length, more: rows.length < this.filtered.length })
   },
@@ -109,8 +110,12 @@ Page({
   clearSelection() { this.selection = []; this.focus.clear(); this.drawSelection() },
   clearFocus() { this.focus.clear(); this.drawSelection() },
   query({ detail: { value } }) { this.setData({ query: value }); this.filter() },
-  clearSearch() { this.setData({ query: '' }); this.filter() },
-  filterRare({ currentTarget: { dataset: { key } } }) { this.setData({ rarity: key }); this.filter() },
+  clearSearch() {
+    this.selectComponent('#pair-filters')?.close()
+    this.setData({ query: '', 'rareFilter.index': 0 })
+    this.filter()
+  },
+  filterRare({ detail: { index } }) { this.setData({ 'rareFilter.index': index }); this.filter() },
   onReachBottom() {
     if (!this.data.more) return
     const next = this.candidateRows(this.data.rows.length)

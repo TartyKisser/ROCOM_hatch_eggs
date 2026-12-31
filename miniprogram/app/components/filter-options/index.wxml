@@ -16,6 +16,7 @@
   style="grid-template-columns: repeat({{fields[openIndex].columns || 5}}, minmax(0, 1fr))">
   <button wx:for="{{fields[openIndex].options}}" wx:key="label"
     class="button filter-choice {{fields[openIndex].index === index ? 'button-selected' : ''}}"
+    style="grid-column: span {{item.span || 1}}"
     hover-class="pressed" aria-pressed="{{fields[openIndex].index === index}}" data-index="{{index}}" bindtap="selectOption">
     <image wx:if="{{item.icon}}" class="filter-icon" src="{{item.icon}}" mode="aspectFit" />
     <text>{{item.label}}</text>

@@ -1,6 +1,6 @@
 import React, { memo, useMemo } from 'react'
 import { ButtonNormal, Divider, Input, Panel, Select } from 'rocokingdom-ui'
-import { ALL, ATTRIBUTES, RARE_BADGE, affinityStyle, filterRecords, recordHref, smallPortrait } from './data.js'
+import { ALL, ATTRIBUTES, RARE_BADGE, affinityStyle, filterRecords, rareChoices, recordHref, smallPortrait } from './data.js'
 import { AssetImage, ChoiceBar, TypeBadges } from './common.jsx'
 
 export const emptyFilters = { query: '', attribute: ALL, eggGroup: ALL, rare: ALL }
@@ -8,12 +8,6 @@ export const emptyFilters = { query: '', attribute: ALL, eggGroup: ALL, rare: AL
 const typeChoices = [
   { value: ALL, label: '全部' },
   ...ATTRIBUTES.map(type => ({ value: type, label: type, icon: type })),
-]
-
-const rareChoices = [
-  { value: ALL, label: '全部' },
-  { value: 'yes', label: '有异色' },
-  { value: 'no', label: '无异色' },
 ]
 
 const orderChoices = [
@@ -38,7 +32,7 @@ function GalleryControls({ groups, filters, setFilters }) {
       <div className="dex-filter-row">
         <div className="dex-search">
           <Input className="dex-search-input" material="paperMuted" size="large" type="search" aria-label="搜索精灵"
-            title="可搜索编号、名称、属性、蛋组、分布或赛季（如 S6）" autoComplete="off" placeholder="搜索编号、名称、分布或赛季"
+            title="支持编号、名称、属性、蛋组、分布、赛季（S6）、S6异色或常驻异色" autoComplete="off" placeholder="编号、名称或 S6异色"
             value={filters.query}
             onChange={event => setFilters({ ...filters, query: event.target.value })} />
           <ButtonNormal material="stone" onClick={() => setFilters(emptyFilters)} disabled={!filtered}>清空</ButtonNormal>
@@ -49,11 +43,11 @@ function GalleryControls({ groups, filters, setFilters }) {
             triggerClassName="dex-egg-select" contentProps={{ position: 'popper', sideOffset: 6 }}
             onValueChange={eggGroup => setFilters({ ...filters, eggGroup })} />
         </div>
-        <div className="dex-filter-group">
-          <span>异色</span>
-          <ChoiceBar label="异色" choices={rareChoices} value={filters.rare}
-            onChange={rare => setFilters({ ...filters, rare })} />
-        </div>
+      </div>
+      <div className="dex-filter-group dex-type-filter dex-rare-filter">
+        <span>异色</span>
+        <ChoiceBar label="异色" choices={rareChoices} value={filters.rare}
+          onChange={rare => setFilters({ ...filters, rare })} />
       </div>
       <Divider className="dex-filter-divider" />
       <div className="dex-filter-group dex-type-filter">

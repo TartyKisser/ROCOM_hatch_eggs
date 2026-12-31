@@ -1,4 +1,7 @@
+import shiny from '../../../miniprogram/app/lib/shiny.js'
+
 export const ALL = 'all'
+export const rareChoices = shiny.rareChoices({ all: ALL })
 export const ATTRIBUTES = ['普通', '草', '火', '水', '光', '地', '冰', '龙', '电', '毒', '虫', '武', '翼', '萌', '幽', '恶', '机械', '幻']
 export const STAT_LABELS = ['生命', '物攻', '魔攻', '物防', '魔防', '速度']
 export const RARE_BADGE = './web_images/rare.png'
@@ -15,7 +18,7 @@ export function attributes(record) {
 }
 
 export function eggGroups(record) {
-  return Array.isArray(record.eggGroups) ? record.eggGroups.filter(Boolean) : []
+  return Array.isArray(record.eggGroups) ? record.eggGroups.filter(shiny.isEggGroup) : []
 }
 
 function normalize(value) {
@@ -34,13 +37,11 @@ export function searchEntry(record) {
 }
 
 export function filterRecords(index, filters) {
-  const keyword = normalize(filters.query)
-  const season = /^s\d+$/.test(keyword) ? keyword.toUpperCase() : ''
+  const matches = shiny.createPetFilter(filters.query, filters.rare)
   return index.filter(({ record, types, groups, text }) =>
-    (season ? record.seasons?.includes(season) : text.includes(keyword)) &&
+    matches(record, text) &&
     (filters.attribute === ALL || types.includes(filters.attribute)) &&
-    (filters.eggGroup === ALL || groups.includes(filters.eggGroup)) &&
-    (filters.rare === ALL || Boolean(record.rare) === (filters.rare === 'yes')),
+    (filters.eggGroup === ALL || groups.includes(filters.eggGroup)),
   ).map(({ record }) => record)
 }
 

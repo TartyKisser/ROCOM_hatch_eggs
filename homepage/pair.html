@@ -408,29 +408,37 @@
             box-shadow: 0 0 0 3px rgba(163,109,39,0.12);
         }
 
+        .candidate-controls .tool-input { padding-inline: 14px; }
+
         .candidate-filter-row {
             grid-column: 1 / -1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
 
         .filter-label {
-            margin-bottom: 8px;
+            flex: none;
             color: var(--text-secondary);
             font-size: 0.82rem;
             font-weight: 900;
         }
 
         .filters {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(12, minmax(0, 1fr));
+            gap: 6px;
         }
 
         .filter-chip {
             display: inline-flex;
             align-items: center;
-            gap: 5px;
-            min-height: 28px;
-            padding: 5px 9px;
+            justify-content: center;
+            grid-column: span 2;
+            min-height: 32px;
+            padding: 5px 0;
+            white-space: nowrap;
             border: 1px solid rgba(163,109,39,0.16);
             border-radius: 999px;
             background: rgba(163,109,39,0.08);
@@ -440,20 +448,19 @@
             cursor: pointer;
         }
 
-        .filter-chip.active {
-            color: white;
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            border-color: transparent;
-        }
+        .filter-chip:nth-child(-n+4) { grid-column: span 3; }
 
         .candidate-grid {
             max-height: 680px;
             overflow: auto;
             padding: 12px;
             display: grid;
+            align-content: start;
             grid-template-columns: repeat(6, minmax(0, 1fr));
             gap: 8px;
         }
+
+        .candidate-grid .empty-state { grid-column: 1 / -1; }
 
         .candidate-card {
             position: relative;
@@ -595,13 +602,10 @@
             }
 
             .candidate-panel {
-                display: flex;
-                flex-direction: column;
-                max-height: min(72vh, 620px);
+                min-height: 0;
             }
 
             .candidate-controls {
-                flex: 0 0 auto;
                 grid-template-columns: minmax(0, 1fr) auto;
                 gap: 6px;
                 padding: 10px;
@@ -614,8 +618,10 @@
                 font-size: 0.78rem;
             }
 
+            .candidate-filter-row { display: block; }
+            .filter-label { margin-bottom: 5px; }
+
             .candidate-panel .panel-head {
-                flex: 0 0 auto;
                 padding: 12px 14px;
             }
 
@@ -638,7 +644,7 @@
             }
 
             .candidate-grid {
-                flex: 1 1 auto;
+                grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
                 max-height: 46vh;
                 overflow-y: auto;
                 overscroll-behavior: contain;
@@ -659,7 +665,7 @@
             }
 
             .candidate-card .sprite-name {
-                font-size: 0.62rem;
+                font-size: 0.72rem;
                 min-height: 2.25em;
             }
 
@@ -668,9 +674,9 @@
             }
 
             .add-btn {
-                min-height: 22px;
+                min-height: 28px;
                 margin-top: 4px;
-                font-size: 0.62rem;
+                font-size: 0.72rem;
             }
         }
     </style>
@@ -718,11 +724,11 @@
                     <div class="count-pill" id="candidateCount">0 项</div>
                 </div>
                 <div class="candidate-controls">
-                    <input id="searchInput" class="search-input" type="search" placeholder="按编号或精灵名称搜索..." autocomplete="off">
+                    <input id="searchInput" class="search-input" type="search" aria-label="搜索候选精灵" placeholder="名称、编号、蛋组或 S6异色" autocomplete="off">
                     <button id="clearSearch" class="btn" type="button">清空</button>
                     <div class="candidate-filter-row">
                         <div class="filter-label">异色</div>
-                        <div id="rareFilters" class="filters"></div>
+                        <div id="rareFilters" class="filters" role="group" aria-label="异色"></div>
                     </div>
                 </div>
                 <div id="candidateGrid" class="candidate-grid">
@@ -739,7 +745,9 @@
         </a>
     </div>
 
-    <script>
+    <script type="module">
+        import shiny from '../miniprogram/app/lib/shiny.js';
+
         const ATTRIBUTES = ['普通', '草', '火', '水', '光', '地', '冰', '龙', '电', '毒', '虫', '武', '翼', '萌', '幽', '恶', '机械', '幻'];
         const ATTRIBUTE_COLORS = {
             '普通': '#3F89B4',
@@ -820,12 +828,6 @@
             return String(value || '').replace(/\s+/g, '').toLowerCase();
         }
 
-        function cleanEggGroups(record) {
-            return Array.isArray(record.eggGroups)
-                ? record.eggGroups.filter(group => group && String(group).toLowerCase() !== 'null')
-                : [];
-        }
-
         function recordAttributes(record) {
             return Array.isArray(record.attributes) && record.attributes.length ? record.attributes : ['普通'];
         }
@@ -849,12 +851,13 @@
         }
 
         function candidateFromRecord(record, rare = false) {
-            const eggGroups = cleanEggGroups(record);
+            const eggGroups = (record.eggGroups || []).filter(shiny.isEggGroup);
             const title = rare ? `${record.title}异色` : record.title;
             return {
                 id: rare ? `${record.id}-rare` : record.id,
                 baseId: record.id,
                 number: record.number,
+                seasons: record.seasons || [],
                 name: title,
                 baseTitle: record.title,
                 imagePath: rare ? rarePortraitSmallPath(record) : portraitSmallPath(record),
@@ -1217,15 +1220,10 @@
         }
 
         function visibleCandidates() {
-            const keyword = normalize(searchInput.value);
+            const matches = shiny.createPetFilter(searchInput.value, activeRareFilter, { pair: true });
             const focuses = selectedFocuses();
-            return candidates.filter(candidate => {
-                const matchesSearch = !keyword || candidate.searchText.includes(keyword);
-                const matchesFocus = !focuses.length || canPairWithAllFocused(candidate, focuses);
-                const matchesRare = !activeRareFilter
-                    || (activeRareFilter === 'yes' ? candidate.rare : !candidate.rare);
-                return matchesSearch && matchesFocus && matchesRare;
-            });
+            return candidates.filter(candidate => matches(candidate, candidate.searchText)
+                && (!focuses.length || canPairWithAllFocused(candidate, focuses)));
         }
 
         function addCandidate(candidateId) {
@@ -1356,19 +1354,17 @@
             selectedCount.textContent = `${selectedSprites.length} / ${MAX_SELECTED} 只`;
         }
 
-        function renderRareFilters() {
-            rareFilters.innerHTML = [
-                `<button class="filter-chip ${activeRareFilter === 'yes' ? 'active' : ''}" type="button" data-rare="yes">有异色</button>`,
-                `<button class="filter-chip ${activeRareFilter === 'no' ? 'active' : ''}" type="button" data-rare="no">无异色</button>`
-            ].join('');
-
-            rareFilters.querySelectorAll('.filter-chip').forEach(button => {
-                button.addEventListener('click', () => {
-                    const value = button.dataset.rare;
-                    activeRareFilter = activeRareFilter === value ? '' : value;
-                    renderCandidates();
-                });
+        for (const { value, label } of shiny.rareChoices({ pair: true })) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'filter-chip';
+            button.dataset.rare = value;
+            button.textContent = label;
+            button.addEventListener('click', () => {
+                activeRareFilter = activeRareFilter === value ? '' : value;
+                applySearch();
             });
+            rareFilters.append(button);
         }
 
         function updateHatchLink() {
@@ -1388,7 +1384,9 @@
         function renderCandidates() {
             const focuses = selectedFocuses();
             const visible = visibleCandidates();
-            renderRareFilters();
+            for (const button of rareFilters.children) {
+                button.setAttribute('aria-pressed', String(activeRareFilter === button.dataset.rare));
+            }
             candidateCount.textContent = `${visible.length} 项`;
             candidateHint.textContent = focuses.length
                 ? `当前筛选：可同时与 ${focusNames(focuses)} 配对的精灵。`
@@ -1450,10 +1448,16 @@
             addCandidate(candidateId);
         });
 
-        searchInput.addEventListener('input', renderCandidates);
+        function applySearch() {
+            candidateGrid.scrollTop = 0;
+            renderCandidates();
+        }
+
+        searchInput.addEventListener('input', applySearch);
         clearSearch.addEventListener('click', () => {
             searchInput.value = '';
-            renderCandidates();
+            activeRareFilter = '';
+            applySearch();
         });
         clearSelected.addEventListener('click', () => {
             selectedSprites = [];

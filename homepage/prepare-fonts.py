@@ -91,6 +91,7 @@ def main():
             names = ("skill", "eggPred", "pair", "hatch", "home", "adventure", "map")
             sources = [homepage / f"{name}.html" for name in names]
             sources += [homepage / "tool-pages.mjs", homepage.parent / "adventure_rules.txt"]
+        sources.append(homepage.parent / "miniprogram/app/lib/shiny.js")
         text = "".join(path.read_text(encoding="utf-8") for path in sources)
         records = json.loads((homepage.parent / "handbook_data.json").read_text(encoding="utf-8"))["records"]
         for record in records:

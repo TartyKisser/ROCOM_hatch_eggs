@@ -20,6 +20,7 @@ function bundledRecords() {
     id: card.id,
     number: card.number,
     title: card.title,
+    seasons: card.seasons,
     eggGroups: card.eggGroups,
     attributes,
     portrait: `sprite_imgs/portrait/${card.id}-portrait.png`,

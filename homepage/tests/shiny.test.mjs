@@ -1,0 +1,49 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import test from 'node:test'
+import { ALL, filterRecords, rareChoices, searchEntry } from '../src/handbook/data.js'
+import { filterCards, getCatalogue, setOnlineCatalogue } from '../../miniprogram/app/lib/catalog.js'
+import { bundledRecords } from '../../miniprogram/app/lib/tool-data.js'
+import { createPetFilter } from '../../miniprogram/app/lib/shiny.js'
+import { breeders } from '../../miniprogram/app/tools/breeding.js'
+
+const data = JSON.parse(readFileSync(new URL('../../handbook_data.json', import.meta.url)))
+const index = data.records.map(searchEntry)
+const offline = getCatalogue(false)
+const online = setOnlineCatalogue(data, 'test')
+const candidates = breeders(bundledRecords())
+const family = new Set(['火红尾', '雅丹鬃', '云梦豚', '长江豚', '呆呆铃', '跳跳铃', '铃兰夫人'])
+const permanent = record => family.has(record.title) || !record.eggGroups.some(Boolean)
+const ids = rows => rows.map(row => row.id).sort()
+
+function handbook(query, rare = ALL) {
+  return filterRecords(index, { query, rare, eggGroup: ALL, attribute: ALL })
+}
+
+test('异色选项与图鉴搜索、在线资料和随包资料一致', () => {
+  const all = data.records.filter(record => record.rare)
+  const found = new Set()
+  for (const { value } of rareChoices.filter(option => ![ALL, 'yes', 'no'].includes(option.value))) {
+    const rows = all.filter(r => value === 'permanent' ? permanent(r) : !permanent(r) && r.seasons?.includes(value))
+    const query = value === 'permanent' ? '常驻异色' : value + '异色'
+    assert.deepEqual(ids(handbook('', value)), ids(rows))
+    assert.deepEqual(ids(handbook(query)), ids(rows))
+    for (const catalogue of [offline, online]) {
+      assert.deepEqual(ids(filterCards({ rare: value }, catalogue)), ids(rows))
+    }
+    const match = createPetFilter('', value, { pair: true })
+    const paired = candidates.filter(item => match(item, item.search))
+    assert.deepEqual(ids(paired), ids(rows.filter(r => r.eggGroups.some(Boolean))).map(id => id + '-rare').sort())
+    rows.forEach(r => found.add(r.id))
+  }
+  assert.deepEqual([...found].sort(), ids(all))
+})
+
+test('保留图鉴赛季搜索，常驻家族不进入限定异色，支持编号和名称组合搜索', () => {
+  assert.deepEqual(ids(handbook('s6')), ids(data.records.filter(r => r.seasons?.includes('S6'))))
+  assert.deepEqual(ids(handbook('S6 047 异色')), ['047-护主犬'])
+  assert.deepEqual(ids(handbook('呆呆铃', 'permanent')), ['494-呆呆铃'])
+  assert.equal(handbook('呆呆铃', 'S5').length, 0)
+  assert.equal(handbook('迪莫', 'permanent').length, 0)
+  assert.equal(handbook('常驻异色', 'S6').length, 0)
+})

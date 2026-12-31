@@ -1,5 +1,6 @@
 const { types, records } = require('../generated/catalog')
 const { siteImage } = require('./site')
+const { createPetFilter, isEggGroup } = require('./shiny')
 
 const colors = {
   普通: '#6596ad', 草: '#4da665', 火: '#df7149', 水: '#619fdb', 光: '#59b6e5',
@@ -37,7 +38,7 @@ function toEntry(record, online, version) {
   const [primary, secondary] = attributes
   const accent = colors[primary] || '#b09369'
   const background = `linear-gradient(145deg, ${blend('#fff8ed', accent, .33)}, ${blend('#fffaf1', colors[secondary] || accent, .12)})`
-  const eggGroups = Array.isArray(record.eggGroups) ? record.eggGroups.filter(Boolean) : []
+  const eggGroups = Array.isArray(record.eggGroups) ? record.eggGroups.filter(isEggGroup) : []
   const portrait = typeof record.portrait === 'string' ? record.portrait : ''
   const thumb = online ? portrait.replace('/portrait/', '/portrait-small/') : record.thumb
   const card = {
@@ -89,13 +90,11 @@ function getCatalogue(preferOnline = true) {
 }
 
 function filterCards({ query, attribute, eggGroup, rare }, catalogue = getCatalogue()) {
-  const term = normalize(query)
-  const season = /^s\d+$/.test(term) ? term.toUpperCase() : ''
+  const matches = createPetFilter(query, rare)
   return catalogue.index.filter(entry =>
-    (season ? entry.card.seasons.includes(season) : entry.search.includes(term))
+    matches(entry.card, entry.search)
     && (!attribute || entry.attributes.includes(attribute))
-    && (!eggGroup || entry.card.eggGroups.includes(eggGroup))
-    && (!rare || entry.card.rare === (rare === 'yes')),
+    && (!eggGroup || entry.card.eggGroups.includes(eggGroup)),
   ).map(entry => entry.card)
 }
 
