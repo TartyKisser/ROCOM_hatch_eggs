@@ -1,42 +1,76 @@
-// Shared by both clients. The bundled catalogue has numbers but no evolution trees.
+// These families stay permanent even though they can breed.
 const permanentNumbers = new Set([
   '340', '341',        // 火红尾、雅丹鬃
   '467', '468',        // 云梦豚、长江豚
   '494', '495', '496', // 呆呆铃、跳跳铃、铃兰夫人
 ])
 const seasons = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6']
+const periodChoices = [
+  { value: 'yes', label: '不限' },
+  { value: 'permanent', label: '常驻异色' },
+  ...seasons.map(value => ({ value, label: value })),
+]
+
+// Keep one selection so switching away from 有异色 also clears its subfilter.
+function rareParent(value) {
+  return periodChoices.some(option => option.value === value) ? 'yes' : value
+}
 
 function rareChoices({ pair = false, all = '' } = {}) {
   return [
     { value: all, label: '全部' },
     { value: 'yes', label: pair ? '异色' : '有异色' },
     { value: 'no', label: pair ? '普通' : '无异色' },
-    { value: 'permanent', label: '常驻异色' },
-    ...seasons.map(value => ({ value, label: value })),
   ]
 }
 
-function rareField({ pair = false } = {}) {
-  // Four general choices on the first row, then S1–S6 together on the second.
-  const options = rareChoices({ pair }).map(option => ({
-    ...option, span: seasons.includes(option.value) ? 2 : 3,
-  }))
-  return { key: 'rare', label: '异色', index: 0, columns: 12, options }
+function rareField(value = '', pair = false) {
+  const options = rareChoices({ pair })
+  const parent = rareParent(value)
+  return {
+    key: 'rare', label: pair ? '外观' : '异色', value, columns: 3, options,
+    index: options.findIndex(option => option.value === parent),
+    subfilter: parent === 'yes' ? { label: '获取赛季', options: periodChoices, value } : null,
+  }
 }
 
 function isEggGroup(group) {
   return group && group !== '不可繁殖' && String(group).toLowerCase() !== 'null'
 }
 
-function matchesRare(record, choice) {
+function shinyPeriods(record, byId) {
+  if (!record.rare) return []
+  if (permanentNumbers.has(String(record.number))) return ['permanent']
+  if (record.eggGroups?.some(isEggGroup)) return record.seasons || []
+
+  // Check only ancestors on paths containing this exact form. Neither a sibling
+  // nor a later evolution can make an otherwise permanent shiny seasonal.
+  const seasons = new Set()
+  let hasBreeder = false
+  const paths = [record.evolution, ...(record.evolutionBranches || [])]
+  for (const path of paths) {
+    if (!Array.isArray(path)) continue
+    const end = path.indexOf(record.id)
+    for (let i = 0; i < end; i++) {
+      const ancestor = byId.get(path[i])
+      if (!ancestor?.eggGroups?.some(isEggGroup)) continue
+      if (permanentNumbers.has(String(ancestor.number))) return ['permanent']
+      hasBreeder = true
+      for (const season of ancestor.seasons || []) seasons.add(season)
+    }
+  }
+  if (!hasBreeder) return ['permanent']
+  return seasons.size ? [...seasons] : record.seasons || []
+}
+
+function matchesRare(record, choice, periods) {
   if (!choice || choice === 'all') return true
   if (choice === 'no') return !record.rare
   if (!record.rare) return false
   if (choice === 'yes') return true
 
-  // A permanent shiny can still have a release season (e.g. 呆呆铃 in S5).
-  const permanent = !record.eggGroups?.some(isEggGroup) || permanentNumbers.has(String(record.number))
-  return permanent ? choice === 'permanent' : record.seasons?.includes(choice)
+  // Pairing only supplies breedable forms and needs no evolution lookup.
+  return (periods || shinyPeriods(record)).includes(choice)
 }
 
 function createPetFilter(query, rare, { pair = false } = {}) {
@@ -52,10 +86,10 @@ function createPetFilter(query, rare, { pair = false } = {}) {
   // season buttons always refer to shiny availability, as does S6 in pairing.
   const code = season && 'S' + season[1]
   const shinySeason = pair || shiny === 'yes' || shiny === 'permanent'
-  return (record, search) => search.includes(term)
-    && matchesRare(record, rare)
-    && matchesRare(record, shiny)
-    && (!code || (shinySeason ? matchesRare(record, code) : record.seasons?.includes(code)))
+  return (record, search, periods) => search.includes(term)
+    && matchesRare(record, rare, periods)
+    && matchesRare(record, shiny, periods)
+    && (!code || (shinySeason ? matchesRare(record, code, periods) : record.seasons?.includes(code)))
 }
 
-module.exports = { rareChoices, rareField, isEggGroup, createPetFilter }
+module.exports = { rareChoices, rareParent, periodChoices, rareField, isEggGroup, shinyPeriods, createPetFilter }

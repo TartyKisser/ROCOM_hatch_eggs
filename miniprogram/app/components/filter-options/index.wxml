@@ -16,9 +16,17 @@
   style="grid-template-columns: repeat({{fields[openIndex].columns || 5}}, minmax(0, 1fr))">
   <button wx:for="{{fields[openIndex].options}}" wx:key="label"
     class="button filter-choice {{fields[openIndex].index === index ? 'button-selected' : ''}}"
-    style="grid-column: span {{item.span || 1}}"
     hover-class="pressed" aria-pressed="{{fields[openIndex].index === index}}" data-index="{{index}}" bindtap="selectOption">
     <image wx:if="{{item.icon}}" class="filter-icon" src="{{item.icon}}" mode="aspectFit" />
     <text>{{item.label}}</text>
   </button>
 </view>
+<block wx:for="{{fields}}" wx:for-item="field" wx:for-index="fieldIndex" wx:key="key">
+  <view wx:if="{{field.subfilter && !disabled && (openIndex < 0 || openIndex === fieldIndex)}}" class="filter-subgroup">
+    <text class="filter-subtitle">{{field.subfilter.label}}</text>
+    <button wx:for="{{field.subfilter.options}}" wx:key="value"
+      class="button filter-choice {{index < 2 ? 'filter-wide' : ''}} {{field.value === item.value ? 'button-selected' : ''}}"
+      hover-class="pressed" aria-pressed="{{field.value === item.value}}" aria-label="{{field.subfilter.label}} {{item.label}}"
+      data-field-index="{{fieldIndex}}" data-index="{{index}}" bindtap="selectSuboption">{{item.label}}</button>
+  </view>
+</block>

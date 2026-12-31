@@ -1,0 +1,23 @@
+.shiny-period {
+  grid-column: 1 / -1;
+  padding: 8px 10px;
+  background: #fbf1df;
+  border-left: 3px solid #dfa842;
+  border-radius: 9px;
+}
+.shiny-period:not([hidden]) { display: flex; align-items: center; gap: 10px; }
+.shiny-period > span { color: #795e38; white-space: nowrap; font-size: 13px; }
+.shiny-period > :is(.dex-choices, .period-options) { display: flex; gap: 6px; }
+.shiny-period .filter-chip { min-width: 42px; padding-inline: 9px; }
+
+@media (max-width: 760px) {
+  .shiny-period:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 5px;
+    padding: 7px;
+  }
+  .shiny-period > :is(.dex-choices, .period-options) { display: contents; }
+  .shiny-period > span, .shiny-period button:nth-child(-n+2) { grid-column: span 2; text-align: center; }
+  .shiny-period :is(.rk-radio-item, .filter-chip) { min-width: 0; padding-inline: 0; }
+}

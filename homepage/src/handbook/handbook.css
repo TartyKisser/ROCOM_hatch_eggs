@@ -1,4 +1,5 @@
 @import '../inner-wallpaper.css';
+@import '../shiny-period.css';
 
 .handbook-layout {
   --hero-height: clamp(167px, 16vw, 213px);
@@ -61,6 +62,7 @@
 .dex-type-filter { align-items: flex-start; }
 .dex-type-filter > span { padding-top: 8px; }
 .dex-rare-filter { margin-top: 12px; }
+.dex-rare-filter + .shiny-period { margin: 9px 0 0 35px; }
 .dex-filter-divider { margin: 13px 0; }
 
 .dex-results { margin-top: 26px; }
@@ -305,9 +307,9 @@
 
 @media (max-width: 760px) {
   .dex-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-  .dex-rare-filter .dex-choices { flex: 1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 5px; }
-  .dex-rare-filter .rk-radio-item { grid-column: span 2; padding-inline: 0; }
-  .dex-rare-filter .rk-radio-item:nth-child(-n+4) { grid-column: span 3; }
+  .dex-rare-filter .dex-choices { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dex-rare-filter .rk-radio-item { padding-inline: 0; }
+  .dex-rare-filter + .shiny-period { margin-left: 5px; }
   .dex-profile-copy { padding: 16px; }
   .dex-overview, .dex-skill-grid { grid-template-columns: minmax(0, 1fr); }
 }

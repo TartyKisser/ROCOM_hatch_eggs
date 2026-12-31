@@ -427,7 +427,7 @@
         .filters {
             flex: 1;
             display: grid;
-            grid-template-columns: repeat(12, minmax(0, 1fr));
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 6px;
         }
 
@@ -435,7 +435,6 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            grid-column: span 2;
             min-height: 32px;
             padding: 5px 0;
             white-space: nowrap;
@@ -447,8 +446,6 @@
             font-weight: 800;
             cursor: pointer;
         }
-
-        .filter-chip:nth-child(-n+4) { grid-column: span 3; }
 
         .candidate-grid {
             max-height: 680px;
@@ -618,9 +615,6 @@
                 font-size: 0.78rem;
             }
 
-            .candidate-filter-row { display: block; }
-            .filter-label { margin-bottom: 5px; }
-
             .candidate-panel .panel-head {
                 padding: 12px 14px;
             }
@@ -727,8 +721,12 @@
                     <input id="searchInput" class="search-input" type="search" aria-label="搜索候选精灵" placeholder="名称、编号、蛋组或 S6异色" autocomplete="off">
                     <button id="clearSearch" class="btn" type="button">清空</button>
                     <div class="candidate-filter-row">
-                        <div class="filter-label">异色</div>
-                        <div id="rareFilters" class="filters" role="group" aria-label="异色"></div>
+                        <div class="filter-label">外观</div>
+                        <div id="rareFilters" class="filters" role="group" aria-label="外观"></div>
+                    </div>
+                    <div class="shiny-period" id="shinyPeriod" hidden>
+                        <span>获取赛季</span>
+                        <div id="periodFilters" class="period-options" role="group" aria-label="异色获取赛季"></div>
                     </div>
                 </div>
                 <div id="candidateGrid" class="candidate-grid">
@@ -747,6 +745,7 @@
 
     <script type="module">
         import shiny from '../miniprogram/app/lib/shiny.js';
+        import './src/shiny-period.css';
 
         const ATTRIBUTES = ['普通', '草', '火', '水', '光', '地', '冰', '龙', '电', '毒', '虫', '武', '翼', '萌', '幽', '恶', '机械', '幻'];
         const ATTRIBUTE_COLORS = {
@@ -813,6 +812,8 @@
         const candidateCount = document.getElementById('candidateCount');
         const candidateHint = document.getElementById('candidateHint');
         const rareFilters = document.getElementById('rareFilters');
+        const shinyPeriod = document.getElementById('shinyPeriod');
+        const periodFilters = document.getElementById('periodFilters');
 
         function escapeHtml(value) {
             return String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -1354,17 +1355,28 @@
             selectedCount.textContent = `${selectedSprites.length} / ${MAX_SELECTED} 只`;
         }
 
-        for (const { value, label } of shiny.rareChoices({ pair: true })) {
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.className = 'filter-chip';
-            button.dataset.rare = value;
-            button.textContent = label;
-            button.addEventListener('click', () => {
-                activeRareFilter = activeRareFilter === value ? '' : value;
-                applySearch();
-            });
-            rareFilters.append(button);
+        function addChoices(container, choices) {
+            for (const { value, label } of choices) {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'filter-chip';
+                button.dataset.rare = value;
+                button.textContent = label;
+                button.addEventListener('click', () => {
+                    activeRareFilter = value;
+                    applySearch();
+                });
+                container.append(button);
+            }
+        }
+
+        addChoices(rareFilters, shiny.rareChoices({ pair: true }));
+        addChoices(periodFilters, shiny.periodChoices);
+
+        function markChoice(container, value) {
+            for (const button of container.children) {
+                button.setAttribute('aria-pressed', String(value === button.dataset.rare));
+            }
         }
 
         function updateHatchLink() {
@@ -1384,9 +1396,10 @@
         function renderCandidates() {
             const focuses = selectedFocuses();
             const visible = visibleCandidates();
-            for (const button of rareFilters.children) {
-                button.setAttribute('aria-pressed', String(activeRareFilter === button.dataset.rare));
-            }
+            const parent = shiny.rareParent(activeRareFilter);
+            markChoice(rareFilters, parent);
+            shinyPeriod.hidden = parent !== 'yes';
+            if (!shinyPeriod.hidden) markChoice(periodFilters, activeRareFilter);
             candidateCount.textContent = `${visible.length} 项`;
             candidateHint.textContent = focuses.length
                 ? `当前筛选：可同时与 ${focusNames(focuses)} 配对的精灵。`

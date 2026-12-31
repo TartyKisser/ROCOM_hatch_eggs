@@ -45,7 +45,7 @@ def export_records(records):
     definition_indexes = {}
     for record in records:
         thumb = record['portrait'].replace('/portrait/', '/portrait-small/')
-        groups = [name for name in record.get('eggGroups', ()) if name]
+        groups = [name for name in record.get('eggGroups', ()) if name and name not in ('不可繁殖', 'null')]
         card = {
             'id': record['id'], 'number': record['number'], 'title': record['title'],
             'attributes': record['attributes'], 'eggGroups': groups, 'rare': bool(record['rare']),
@@ -53,6 +53,11 @@ def export_records(records):
             'search': record['searchText'], 'distribution': record['distribution'],
             'thumb': existing_image(thumb),
         }
+        # Keep only the paths needed to classify non-breedable shinies offline.
+        if card['rare'] and not groups:
+            for key in ('evolution', 'evolutionBranches'):
+                if record.get(key):
+                    card[key] = record[key]
         detail = {field: record.get(field) for field in DETAIL_FIELDS}
         if record.get('evolutionBranches'):
             detail['evolutionBranches'] = record['evolutionBranches']
@@ -95,6 +100,9 @@ def pack_catalogue_record(card):
         'thumb': f"sprite_imgs/portrait-small/{card['id']}-portrait.png",
     }
     overrides = {field: card[field] for field, value in defaults.items() if card[field] != value}
+    for key in ('evolution', 'evolutionBranches'):
+        if key in card:
+            overrides[key] = card[key]
     return [*row, overrides] if overrides else row
 
 

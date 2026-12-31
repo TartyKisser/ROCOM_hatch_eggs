@@ -20,6 +20,14 @@ Component({
       if (field.index !== index) this.triggerEvent('change', { key: field.key, index, value: option.value ?? index })
     },
 
+    selectSuboption({ currentTarget: { dataset: { fieldIndex, index } } }) {
+      const field = this.data.fields[fieldIndex]
+      const option = field?.subfilter?.options[index]
+      if (this.data.disabled || !option) return
+      this.close()
+      if (field.value !== option.value) this.triggerEvent('change', { key: field.key, index: field.index, value: option.value })
+    },
+
     close() {
       if (this.data.openIndex >= 0) this.setData({ openIndex: -1 })
     },

@@ -25,7 +25,7 @@ function Intro() {
 
 function Catalogue({ records }) {
   const byId = useMemo(() => new Map(records.map(record => [record.id, record])), [records])
-  const index = useMemo(() => records.map(searchEntry), [records])
+  const index = useMemo(() => records.map(record => searchEntry(record, byId)), [records, byId])
   const groups = useMemo(() => [...new Set(records.flatMap(eggGroups))].sort((a, b) => a.localeCompare(b, 'zh-CN')), [records])
   const [id, setId] = useState(readHash)
   const currentId = useRef(id)

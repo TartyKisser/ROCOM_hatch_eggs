@@ -13,7 +13,7 @@ function place(point, scale, top) {
 Page({
   data: {
     loading: true, error: '', query: '', selected: [], focusText: '',
-    rareFilter: rareField({ pair: true }),
+    rareFilter: rareField('', true),
     regions: [], markers: [], mapHeight: 0, pairs: 0, rows: [], count: 0, more: false,
   },
 
@@ -36,7 +36,7 @@ Page({
   filter() {
     if (!this.candidates) return
     const { query, rareFilter } = this.data
-    const matches = createPetFilter(query, rareFilter.options[rareFilter.index].value, { pair: true })
+    const matches = createPetFilter(query, rareFilter.value, { pair: true })
     const selected = this.selection.filter(sprite => this.focus.has(sprite.slotId))
     this.filtered = this.candidates.filter(candidate => matches(candidate, candidate.search)
       && selected.every(sprite => sharesGroup(sprite, candidate)))
@@ -112,10 +112,10 @@ Page({
   query({ detail: { value } }) { this.setData({ query: value }); this.filter() },
   clearSearch() {
     this.selectComponent('#pair-filters')?.close()
-    this.setData({ query: '', 'rareFilter.index': 0 })
+    this.setData({ query: '', rareFilter: rareField('', true) })
     this.filter()
   },
-  filterRare({ detail: { index } }) { this.setData({ 'rareFilter.index': index }); this.filter() },
+  filterRare({ detail: { value } }) { this.setData({ rareFilter: rareField(value, true) }); this.filter() },
   onReachBottom() {
     if (!this.data.more) return
     const next = this.candidateRows(this.data.rows.length)

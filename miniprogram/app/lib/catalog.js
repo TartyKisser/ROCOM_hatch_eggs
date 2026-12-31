@@ -1,6 +1,6 @@
 const { types, records } = require('../generated/catalog')
 const { siteImage } = require('./site')
-const { createPetFilter, isEggGroup } = require('./shiny')
+const { createPetFilter, isEggGroup, shinyPeriods } = require('./shiny')
 
 const colors = {
   普通: '#6596ad', 草: '#4da665', 火: '#df7149', 水: '#619fdb', 光: '#59b6e5',
@@ -30,10 +30,11 @@ function unpackRecord([number, title, attributes, eggGroups, distribution, detai
     search = normalize([number, title, ...(attributes || []), distribution].join('')),
   } = overrides
   const { thumb = `sprite_imgs/portrait-small/${id}-portrait.png` } = overrides
-  return { id, number, title, attributes, eggGroups, distribution, package: detailPackage, rare, search, thumb, seasons: overrides.seasons }
+  const { seasons, evolution, evolutionBranches } = overrides
+  return { id, number, title, attributes, eggGroups, distribution, package: detailPackage, rare, search, thumb, seasons, evolution, evolutionBranches }
 }
 
-function toEntry(record, online, version) {
+function toEntry(record, online, version, byId) {
   const attributes = Array.isArray(record.attributes) ? record.attributes.filter(Boolean) : []
   const [primary, secondary] = attributes
   const accent = colors[primary] || '#b09369'
@@ -58,20 +59,22 @@ function toEntry(record, online, version) {
   }
   return {
     card,
+    periods: shinyPeriods(record, byId),
     attributes: attributes.length ? attributes : ['普通'],
     search: normalize([record.searchText || record.search, record.number, record.title, record.distribution, ...attributes, ...eggGroups].join('')),
   }
 }
 
 function createCatalogue(source, online, version, skillSeasons = {}) {
-  const index = source.map(record => toEntry(record, online, version))
+  const byId = new Map(source.map(record => [record.id, record]))
+  const index = source.map(record => toEntry(record, online, version, byId))
   return {
     online,
     version,
     skillSeasons,
     index,
     byId: new Map(index.map(({ card }) => [card.id, card])),
-    details: online ? new Map(source.map(record => [record.id, record])) : null,
+    details: online ? byId : null,
     eggGroups: [...new Set(index.flatMap(({ card }) => card.eggGroups))].sort((a, b) => a.localeCompare(b, 'zh-CN')),
   }
 }
@@ -92,7 +95,7 @@ function getCatalogue(preferOnline = true) {
 function filterCards({ query, attribute, eggGroup, rare }, catalogue = getCatalogue()) {
   const matches = createPetFilter(query, rare)
   return catalogue.index.filter(entry =>
-    matches(entry.card, entry.search)
+    matches(entry.card, entry.search, entry.periods)
     && (!attribute || entry.attributes.includes(attribute))
     && (!eggGroup || entry.card.eggGroups.includes(eggGroup)),
   ).map(entry => entry.card)

@@ -8,7 +8,6 @@ const BACK_TO_TOP_OFFSET = 320
 const emptyFilters = { query: '', attribute: '', eggGroup: '', rare: '' }
 const allChoice = { label: '全部', value: '' }
 const typeChoices = [allChoice, ...typeOptions.map(type => ({ ...type, value: type.label }))]
-const rareFilter = rareField()
 
 Page({
   data: {
@@ -71,7 +70,6 @@ Page({
     const fields = [
       { key: 'attribute', label: '系别', options: typeChoices },
       { key: 'eggGroup', label: '蛋组', options: [allChoice, ...eggGroups.map(label => ({ label, value: label }))] },
-      rareFilter,
     ]
     this.setData({
       filters,
@@ -80,7 +78,7 @@ Page({
       count: index.length,
       filterControls: fields.map(field => ({
         ...field, index: Math.max(0, field.options.findIndex(option => option.value === filters[field.key])),
-      })),
+      })).concat(rareField(filters.rare)),
       matching: this.matchingCards.length,
       isFiltered: Object.values(filters).some(Boolean),
     })

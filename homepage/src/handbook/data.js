@@ -2,6 +2,7 @@ import shiny from '../../../miniprogram/app/lib/shiny.js'
 
 export const ALL = 'all'
 export const rareChoices = shiny.rareChoices({ all: ALL })
+export const { rareParent, periodChoices } = shiny
 export const ATTRIBUTES = ['普通', '草', '火', '水', '光', '地', '冰', '龙', '电', '毒', '虫', '武', '翼', '萌', '幽', '恶', '机械', '幻']
 export const STAT_LABELS = ['生命', '物攻', '魔攻', '物防', '魔防', '速度']
 export const RARE_BADGE = './web_images/rare.png'
@@ -25,11 +26,12 @@ function normalize(value) {
   return String(value ?? '').replace(/\s+/g, '').toLowerCase()
 }
 
-export function searchEntry(record) {
+export function searchEntry(record, byId) {
   const types = attributes(record)
   const groups = eggGroups(record)
   return {
     record,
+    periods: shiny.shinyPeriods(record, byId),
     types: types.length ? types : ['普通'],
     groups,
     text: normalize([record.searchText, record.number, record.title, record.distribution, ...types, ...groups].join('')),
@@ -38,8 +40,8 @@ export function searchEntry(record) {
 
 export function filterRecords(index, filters) {
   const matches = shiny.createPetFilter(filters.query, filters.rare)
-  return index.filter(({ record, types, groups, text }) =>
-    matches(record, text) &&
+  return index.filter(({ record, types, groups, text, periods }) =>
+    matches(record, text, periods) &&
     (filters.attribute === ALL || types.includes(filters.attribute)) &&
     (filters.eggGroup === ALL || groups.includes(filters.eggGroup)),
   ).map(({ record }) => record)

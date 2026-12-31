@@ -1,6 +1,6 @@
 import React, { memo, useMemo } from 'react'
 import { ButtonNormal, Divider, Input, Panel, Select } from 'rocokingdom-ui'
-import { ALL, ATTRIBUTES, RARE_BADGE, affinityStyle, filterRecords, rareChoices, recordHref, smallPortrait } from './data.js'
+import { ALL, ATTRIBUTES, RARE_BADGE, affinityStyle, filterRecords, periodChoices, rareChoices, rareParent, recordHref, smallPortrait } from './data.js'
 import { AssetImage, ChoiceBar, TypeBadges } from './common.jsx'
 
 export const emptyFilters = { query: '', attribute: ALL, eggGroup: ALL, rare: ALL }
@@ -25,6 +25,8 @@ function GalleryControls({ groups, filters, setFilters }) {
     label: <span className="dex-egg-value">{label}</span>,
   })), [groups])
   const filtered = filters.query || filters.attribute !== ALL || filters.eggGroup !== ALL || filters.rare !== ALL
+  const parent = rareParent(filters.rare)
+  const selectRare = rare => setFilters({ ...filters, rare })
 
   return (
     <Panel as="section" aria-label="图鉴筛选" material="paperSoft" curve="none" className="dex-filters"
@@ -44,11 +46,16 @@ function GalleryControls({ groups, filters, setFilters }) {
             onValueChange={eggGroup => setFilters({ ...filters, eggGroup })} />
         </div>
       </div>
-      <div className="dex-filter-group dex-type-filter dex-rare-filter">
+      <div className="dex-filter-group dex-rare-filter">
         <span>异色</span>
-        <ChoiceBar label="异色" choices={rareChoices} value={filters.rare}
-          onChange={rare => setFilters({ ...filters, rare })} />
+        <ChoiceBar label="异色" choices={rareChoices} value={parent} onChange={selectRare} />
       </div>
+      {parent === 'yes' && (
+        <div className="shiny-period">
+          <span>获取赛季</span>
+          <ChoiceBar label="异色获取赛季" choices={periodChoices} value={filters.rare} onChange={selectRare} />
+        </div>
+      )}
       <Divider className="dex-filter-divider" />
       <div className="dex-filter-group dex-type-filter">
         <span>系别</span>
